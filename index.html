@@ -77,6 +77,7 @@ details p{margin:.5em 0;font-weight:600}details b{color:#fff}
 .doc-list{text-align:left;background:#ffffff14;border-radius:var(--r);padding:16px 22px;margin:10px 0;width:100%;max-width:560px}
 .doc-list li{margin:10px 0;font-size:1.2rem;display:flex;gap:12px;align-items:center}
 
+/* ===== Colores por documento (siempre los mismos para guiar) ===== */
 .th-ced{--a:#ffd23f;--al:#ffd23f;--a-ink:#14123a;--b:#fff0b0;--c:#ffe27a;--ta:#ffd23f26;--tb:#ffd23f0d;--sw:#ffd23f}
 .th-cert{--a:#3f6c9e;--al:#8db6e6;--a-ink:#fff;--b:#a9b4c4;--c:#ffd23f;--ta:#5b86b52e;--tb:#a9b4c41a;--sw:linear-gradient(180deg,#3f6c9e 0 40%,#a9b4c4 40% 75%,#ffd23f 75%)}
 .th-med{--a:#1f8a47;--al:#6fd08e;--a-ink:#fff;--b:#bfe8cb;--c:#0b6b8f;--ta:#1f8a4733;--tb:#1f8a470d;--sw:#1f8a47}
@@ -85,18 +86,32 @@ details p{margin:.5em 0;font-weight:600}details b{color:#fff}
 .doc-svg text{font-family:Nunito,Arial,sans-serif;font-weight:900;fill:#14123a}
 .doc-svg text.hd{fill:var(--a-ink)}
 .doc-svg .t1{fill:var(--a)}.doc-svg .t2{fill:var(--b)}.doc-svg .t3{fill:var(--c)}
-.doc-hero{border-radius:var(--r);padding:16px 18px 14px;background:linear-gradient(120deg,var(--ta),var(--tb));border:3px solid var(--al);margin:8px 0 6px}
+.doc-hero{border-radius:var(--r);padding:16px 18px 10px;background:linear-gradient(120deg,var(--ta),var(--tb));border-left:10px solid var(--al);margin:8px 0 6px}
 .doc-hero h1.q{margin:.3em 0 0}
 .sw{flex:none;width:14px;align-self:stretch;min-height:28px;border-radius:8px;background:var(--sw)}
-.role{padding:.02em .32em;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.role.pcd{background:#5fd0e82e;color:#a5ebfa;border-bottom:3px solid #5fd0e8}
-.role.cuid{background:#ff9ec42e;color:#ffc4da;border-bottom:3px dashed #ff9ec4}
-.opt .role.pcd,.mode-card .role.pcd,.pdf-box .role.pcd{background:#d7f4fb;color:#0a5a6d}
-.opt .role.cuid,.mode-card .role.cuid,.pdf-box .role.cuid{background:#ffe1ee;color:#8a1f52}
-.whos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px;font-size:1.05rem;color:var(--soft)}
-.who{border-radius:30px;padding:6px 16px;font-weight:900;font-size:1.05rem}
-.who.pcd{background:#5fd0e8;color:#06323d}
-.who.cuid{background:#ff9ec4;color:#4a0f2a}
+
+/* ===== Persona con discapacidad vs. persona cuidadora ===== */
+/* Quién es quién: franja fija + forma (círculo = persona con discapacidad, cuadrado = persona cuidadora) */
+.rbs{margin:12px 0 4px}
+.rb-lead{margin:0 0 8px;font-size:1.05rem;color:var(--soft)}
+.rb{display:flex;align-items:center;gap:14px;background:#ffffff14;border-radius:18px;padding:10px 16px 10px 10px;margin-bottom:8px}
+.rb-ic{flex:none;width:50px;height:50px;background:var(--rc);display:grid;place-items:center;font-size:1.6rem}
+.rb.pcd{--rc:#79c8d6}.rb.pcd .rb-ic{border-radius:50%}
+.rb.cuid{--rc:#f0b48f}.rb.cuid .rb-ic{border-radius:14px}
+.rb-tx b{display:block;font-size:1.2rem;color:#fff;font-weight:900;line-height:1.2}
+.rb-tx small{display:block;font-size:.98rem;color:var(--soft);font-weight:700;line-height:1.3}
+.rn::before{content:"\25CF\00A0";color:var(--rc);font-size:.8em;vertical-align:.04em}
+.rn.pcd{--rc:#79c8d6}
+.rn.cuid{--rc:#f0b48f}.rn.cuid::before{content:"\25A0\00A0"}
+
+/* Cambiar opción: dos botones grandes lado a lado */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;padding:10px 8px;border-radius:18px;border:3px solid #ffffff4d;background:#ffffff14;color:#fff;font:inherit;text-align:center;cursor:pointer}
+.seg-t{font-size:1.15rem;font-weight:900;line-height:1.2}
+.seg-s{font-size:.95rem;font-weight:700;color:var(--soft)}
+.seg-btn.on{background:#fff;color:var(--ink);border-color:#fff;box-shadow:0 5px 0 var(--a)}
+.seg-btn.on .seg-s{color:#0f6b2a;font-weight:900}
+.seg-btn:active{transform:translateY(2px)}
 .mode-switch{margin-top:6px}
 .mode-card.compact{flex-direction:row;text-align:left;gap:16px;padding:14px 16px}
 .mode-card.compact .doc-svg{width:100px;max-width:100px;flex:none;margin:0}
@@ -107,6 +122,8 @@ details p{margin:.5em 0;font-weight:600}details b{color:#fff}
 .mode-card.other{background:#ffffff1f;color:#fff;border:3px dashed #ffffff80;box-shadow:none}
 .mode-card.other .m-s{color:var(--soft)}
 .mode-card.other .m-tag{background:#fff;color:var(--ink)}
+
+/* ===== Las 3 rutas ===== */
 .route-card{display:flex;align-items:center;gap:16px;width:100%;min-height:110px;padding:18px 20px;background:#fff;color:var(--ink);border:4px solid #fff;border-radius:var(--r);font:inherit;text-align:left;cursor:pointer;box-shadow:0 5px 0 #0004}
 .route-card:active{transform:translateY(3px)}
 .route-card.chosen{border-color:#25c252}
@@ -147,10 +164,10 @@ const SVG={
     <rect x="24" y="80" width="140" height="12" rx="6" fill="#9ea3c7"/>
     <rect x="24" y="102" width="160" height="12" rx="6" fill="#9ea3c7"/>
     <rect x="216" y="52" width="76" height="70" rx="12" fill="#f1eef9" stroke="#14123a" stroke-width="3"/>
-    <ellipse cx="254" cy="86" rx="18" ry="23" fill="none" stroke="#1d1450" stroke-width="3"/>
-    <ellipse cx="254" cy="86" rx="11" ry="15" fill="none" stroke="#1d1450" stroke-width="3"/>
-    <ellipse cx="254" cy="86" rx="4" ry="7" fill="none" stroke="#1d1450" stroke-width="3"/>
-    <text x="254" y="138" text-anchor="middle" font-size="11">HUELLA</text>
+    <rect x="228" y="64" width="52" height="9" rx="4" fill="#9ea3c7"/>
+    <rect x="228" y="82" width="40" height="9" rx="4" fill="#9ea3c7"/>
+    <rect x="228" y="100" width="48" height="9" rx="4" fill="#9ea3c7"/>
+    <text x="254" y="138" text-anchor="middle" font-size="11">OTROS DATOS</text>
     <rect x="24" y="146" width="268" height="28" rx="6" fill="#14123a"/>
     <path d="M36 150v20M44 150v20M52 150v20M62 150v20M70 150v20M78 150v20M88 150v20M98 150v20M108 150v20M118 150v20M128 150v20M138 150v20M148 150v20M158 150v20M168 150v20M178 150v20M188 150v20M198 150v20M208 150v20M218 150v20M228 150v20M238 150v20M248 150v20M258 150v20M268 150v20M278 150v20" stroke="#fff" stroke-width="3"/>
   </svg>`,
@@ -162,7 +179,7 @@ const SVG={
     <rect x="98" y="56" width="58" height="9" rx="4" fill="#7c82a8"/>
     <text x="120" y="85" text-anchor="middle" font-size="10">ADELANTE</text>
     <rect x="48" y="108" width="144" height="72" rx="10" class="t2" stroke="#14123a" stroke-width="3"/>
-    <ellipse cx="162" cy="136" rx="10" ry="14" fill="none" stroke="#1d1450" stroke-width="3"/>
+    <rect x="140" y="124" width="36" height="8" rx="4" fill="#7c82a8"/>
     <rect x="62" y="158" width="114" height="12" rx="3" fill="#14123a"/>
     <text x="105" y="140" text-anchor="middle" font-size="10">ATRÁS</text>
   </svg>`,
@@ -232,29 +249,33 @@ const SVG={
   </svg>`
 };
 
+/* Resalta "persona con discapacidad" y "persona cuidadora" con colores fijos */
+SVG.idPage=SVG.idFront.replace('PARTE DELANTERA (DE ADELANTE)','HOJA CON LA FOTO Y LOS DATOS');
 const ROLE_RX=/(personas? con discapacidad|personas? cuidadoras?|persona que requiere cuidado)/gi;
-const hl=t=>t.replace(ROLE_RX,m=>`<span class="role ${/discapacidad|requiere/i.test(m)?'pcd':'cuid'}">${m}</span>`);
+const hl=t=>t.replace(ROLE_RX,m=>`<span class="rn ${/discapacidad|requiere/i.test(m)?'pcd':'cuid'}">${m}</span>`);
 
 const DOCS=[
   {
     k:'doc_pcd', th:'th-ced', who:['pcd'], whoLead:'Este documento es de:',
-    shortName:'Cédula de la persona con discapacidad',
-    t:'1. Cédula de la persona con discapacidad',
-    qMode:'¿Cómo va a entregar la cédula de la persona con discapacidad?',
+    idKey:'c1',
+    shortName:'Documento de identidad de la persona con discapacidad',
+    t:'1. Documento de identidad de la persona con discapacidad',
+    qMode:'¿Cómo va a entregar el documento de identidad de la persona con discapacidad?',
     modeCards:[
-      {val:'Foto de la cédula por lado y lado',title:'Tengo la cédula a la mano',sub:'Tomar foto por delante y por detrás',svg:SVG.idFront},
-      {val:'Fotocopia de la cédula por ambas caras',title:'Ya tengo fotocopia o PDF',sub:'Subir hoja o archivo con ambos lados',svg:SVG.idSheet}
+      {val:'Foto del documento por lado y lado',tab:'📷 Tomar fotos',title:'Tengo el documento a la mano',sub:'Tomar foto de cada cara del documento',svg:SVG.idFront},
+      {val:'Fotocopia del documento por ambas caras',tab:'📄 Fotocopia o PDF',title:'Ya tengo fotocopia o PDF',sub:'Subir la hoja o el archivo del documento',svg:SVG.idSheet}
     ],
     col:'Doc - Cédula Persona con Discapacidad'
   },
   {
     k:'doc_cuid', th:'th-ced', who:['cuid'], whoLead:'Este documento es de:',
-    shortName:'Cédula de la persona cuidadora',
-    t:'2. Cédula de la persona cuidadora',
-    qMode:'¿Cómo va a entregar la cédula de la persona cuidadora (la suya)?',
+    idKey:'c4',
+    shortName:'Documento de identidad de la persona cuidadora',
+    t:'2. Documento de identidad de la persona cuidadora',
+    qMode:'¿Cómo va a entregar el documento de identidad de la persona cuidadora (el suyo)?',
     modeCards:[
-      {val:'Foto de la cédula por lado y lado',title:'Tengo mi cédula a la mano',sub:'Tomar foto por delante y por detrás',svg:SVG.idFront},
-      {val:'Fotocopia de la cédula por ambas caras',title:'Ya tengo fotocopia o PDF',sub:'Subir hoja o archivo con ambos lados',svg:SVG.idSheet}
+      {val:'Foto del documento por lado y lado',tab:'📷 Tomar fotos',title:'Tengo mi documento a la mano',sub:'Tomar foto de cada cara del documento',svg:SVG.idFront},
+      {val:'Fotocopia del documento por ambas caras',tab:'📄 Fotocopia o PDF',title:'Ya tengo fotocopia o PDF',sub:'Subir la hoja o el archivo del documento',svg:SVG.idSheet}
     ],
     col:'Doc - Cédula Persona Cuidadora'
   },
@@ -265,8 +286,8 @@ const DOCS=[
     rule:'Este certificado tiene 2 caras. Puede subir un solo PDF con las 2 páginas, o tomar una foto de cada cara.',
     qMode:'¿Cómo va a entregar el certificado de discapacidad?',
     modeCards:[
-      {val:'Foto de cada cara del certificado',title:'Tengo el certificado a la mano',sub:'Tomar foto de la cara 1 y de la cara 2',svg:SVG.certFront},
-      {val:'PDF con las 2 caras del certificado',title:'Ya tengo un solo PDF con las 2 caras',sub:'Subir un único archivo con las 2 páginas',svg:SVG.certPdf}
+      {val:'Foto de cada cara del certificado',tab:'📷 Foto de cada cara',title:'Tengo el certificado a la mano',sub:'Tomar foto de la cara 1 y de la cara 2',svg:SVG.certFront},
+      {val:'PDF con las 2 caras del certificado',tab:'📑 Un solo PDF',title:'Ya tengo un solo PDF con las 2 caras',sub:'Subir un único archivo con las 2 páginas',svg:SVG.certPdf}
     ],
     slotsByMode:m=>{
       if(m.startsWith('Foto'))return [
@@ -287,8 +308,8 @@ const DOCS=[
     rule:'Revise que en la hoja aparezca una dirección del municipio de MEDELLÍN.',
     qMode:'¿Qué documento va a presentar?',
     modeCards:[
-      {val:'Factura de servicios públicos',title:'Factura de servicios públicos',sub:'Recibo de agua, luz o gas de la vivienda',svg:SVG.medellin},
-      {val:'Ficha o certificado del Sisbén',title:'Certificado del Sisbén',sub:'Hoja o PDF del Sisbén en Medellín',svg:SVG.medellin}
+      {val:'Factura de servicios públicos',tab:'🧾 Servicios públicos',title:'Factura de servicios públicos',sub:'Recibo de agua, luz o gas de la vivienda',svg:SVG.medellin},
+      {val:'Ficha o certificado del Sisbén',tab:'📋 Certificado Sisbén',title:'Certificado del Sisbén',sub:'Hoja o PDF del Sisbén en Medellín',svg:SVG.medellin}
     ],
     singleSlot:{id:'soporte',label:'Foto o archivo del documento',desc:'Tome una foto clara donde se vea la dirección en Medellín, o súbalo si lo tiene guardado.',svg:SVG.medellin},
     verifyText:'Sí, confirmo que en el documento aparece una dirección de MEDELLÍN',
@@ -301,8 +322,8 @@ const DOCS=[
     rule:'El documento debe decir claramente que la persona cuidadora cuida a la persona con discapacidad.',
     qMode:'¿Cuál de estos documentos tiene?',
     modeCards:[
-      {val:'Declaración extrajuicio',title:'Declaración extrajuicio',sub:'Documento firmado en notaría',svg:SVG.legal},
-      {val:'Poder notariado',title:'Poder notariado',sub:'Documento autenticado en notaría',svg:SVG.legal}
+      {val:'Declaración extrajuicio',tab:'📜 Extrajuicio',title:'Declaración extrajuicio',sub:'Documento firmado en notaría',svg:SVG.legal},
+      {val:'Poder notariado',tab:'⚖️ Poder notariado',title:'Poder notariado',sub:'Documento autenticado en notaría',svg:SVG.legal}
     ],
     singleSlot:{id:'principal',label:'Página principal del documento',desc:'Tome foto o suba la hoja principal donde está el texto.',svg:SVG.legal},
     optionalSlot:{id:'reverso',label:'Segunda hoja o respaldo (solo si tiene más hojas)',desc:'Si su documento tiene otra hoja adicional, súbala aquí.'},
@@ -311,11 +332,12 @@ const DOCS=[
   }
 ];
 
+/* Ruta PDF: un solo archivo con los 5 documentos */
 const DOC_ALL={
   k:'doc_all', th:'th-all', who:[],
   t:'Un solo PDF con todos los documentos',
   rule:'Revise que el PDF tenga los 5 documentos. En el recibo o Sisbén debe verse la dirección de MEDELLÍN y en la declaración o poder debe decir que la persona cuidadora cuida a la persona con discapacidad.',
-  singleSlot:{id:'ambas',label:'PDF con los 5 documentos',desc:'Toque el botón y elija el archivo PDF que guardó en su celular.',svg:SVG.pdfAll,preferFile:true,pdfOnly:true,maxMB:10},
+  singleSlot:{id:'ambas',label:'PDF con los 5 documentos',desc:'Toque el botón y elija el archivo PDF que guardó en este dispositivo.',svg:SVG.pdfAll,preferFile:true,pdfOnly:true,maxMB:10},
   verifyText:'Sí, el PDF tiene los 5 documentos',
   col:'Doc - Cédula Persona con Discapacidad'
 };
@@ -345,8 +367,9 @@ const vis=q=>{const c=D.cond[q.n];if(!c)return true;const p=byN[c[0]];return vis
 const clean=()=>Q.forEach(q=>{if(!vis(q)&&q.k in ans)delete ans[q.k]});
 
 function seq(){
-  const docs=route==='manual'?DOCS.map(d=>d.k):route==='pdf'?[DOC_ALL.k]:[];
-  const s=['welcome','i0',...C.map(c=>c.k),'idoc',...docs];
+  const s=['welcome','route','i0',...C.map(c=>c.k)];
+  if(route==='pdf')s.push('idoc','doc_all');
+  else if(route!=='auto')s.push('idoc',...DOCS.map(d=>d.k));
   for(let n=1;n<=13;n++){
     s.push('i'+n);
     Q.filter(q=>q.sec===n&&vis(q)).forEach(q=>s.push(q.k));
@@ -354,10 +377,12 @@ function seq(){
   return [...s,'review'];
 }
 
+const TWO_FACES=/^(Cédula de ciudadanía|Tarjeta de identidad|Cédula de extranjería|Permiso)/i;
+const idType=d=>d.idKey?(ans[d.idKey]||''):'';
+const twoFaces=d=>!d.idKey||!idType(d)||TWO_FACES.test(idType(d));
 function docSlots(d){
   const st=ans[d.k]||{};
-  if(d.slotsByMode)return st.mode?d.slotsByMode(st.mode):[];
-  if(d.fixedSlots)return d.fixedSlots;
+  if(d.slotsByMode)return d.slotsByMode(st.mode||'');
   if(d.singleSlot){
     const arr=[d.singleSlot];
     if(d.optionalSlot)arr.push({...d.optionalSlot,opt:true});
@@ -365,13 +390,17 @@ function docSlots(d){
   }
   if(!st.mode)return [];
   if(st.mode.includes('lado y lado')){
+    if(!twoFaces(d))return [
+      {id:'frente',label:'Hoja con la foto y los datos',desc:'Tome foto donde se vea la foto y el nombre. Que se lea bien.',svg:SVG.idPage},
+      {id:'reverso',opt:true,label:'Otra hoja o respaldo (solo si tiene)',desc:'Si su documento tiene datos por el otro lado o en otra hoja, tome también esa foto.'}
+    ];
     return [
       {id:'frente',label:'Parte DELANTERA (de adelante)',desc:'Mire el dibujo: tome foto donde está la foto y el nombre.',svg:SVG.idFront},
-      {id:'reverso',label:'Parte TRASERA (de atrás)',desc:'Ahora dele la vuelta: tome foto donde está la huella y el código.',svg:SVG.idBack}
+      {id:'reverso',label:'Parte TRASERA (de atrás)',desc:'Ahora dele la vuelta y tome foto de la parte de atrás.',svg:SVG.idBack}
     ];
   }
   return [
-    {id:'ambas',label:'Fotocopia o PDF (ambos lados)',desc:'Suba el archivo PDF o tome foto a la hoja donde están ambos lados.',svg:SVG.idSheet,preferFile:true}
+    {id:'ambas',label:'Fotocopia o PDF del documento',desc:'Suba el archivo PDF, o tome foto a la hoja donde aparece el documento con todas sus caras.',svg:SVG.idSheet,preferFile:true}
   ];
 }
 
@@ -402,7 +431,6 @@ const has=it=>{const v=ans[it.k];return Array.isArray(v)?v.length>0:v!==undefine
 function go(k){if(document.activeElement)document.activeElement.blur();cur=k;render();scrollTo(0,0)}
 function step(d){const s=seq(),i=s.indexOf(cur);if(s[i+d])go(s[i+d])}
 
-
 const PIN={8:'COLOMBIA',9:'COLOMBIA',13:'ANTIOQUIA',14:'MEDELLÍN'};
 function optsHtml(it,f=''){
   const v=ans[it.k],multi=it.tipo==='checkbox',fn=norm(f);
@@ -420,11 +448,6 @@ function dateView(it){
   return `<div class="dates">${dsel('d','Día','Elija día',Array.from({length:31},(_,i)=>[String(i+1).padStart(2,'0'),i+1]),p.d,'dia')}${dsel('m','Mes','Elija mes',MES.map((l,i)=>[String(i+1).padStart(2,'0'),l]),p.m,'mes')}${dsel('y','Año','Elija año',Array.from({length:81},(_,i)=>[String(Y-i),Y-i]),p.y,'anio')}</div>`;
 }
 
-const ROLE_LBL={pcd:'Persona con discapacidad',cuid:'Persona cuidadora'};
-const whoHtml=(who,lead='Este documento es de:')=>who&&who.length
-  ?`<div class="whos"><span>${esc(lead)}</span>${who.map(r=>`<span class="who ${r}">${ROLE_LBL[r]}</span>`).join('')}</div>`
-  :'';
-
 function renderSlotCard(sl,f,stepLabel){
   let h=`<div class="guide-card${f?' ok':''}">`;
   h+=`<span class="guide-step">${f?'✓ Listo · ':''}${esc(stepLabel)}</span>`;
@@ -433,9 +456,9 @@ function renderSlotCard(sl,f,stepLabel){
     if(sl.desc)h+=`<p class="guide-desc">${hl(esc(sl.desc))}</p>`;
     if(sl.svg)h+=`<div class="svg-wrap">${sl.svg}</div>`;
     if(sl.pdfOnly){
-      h+=`<button type="button" class="big-action" data-a="pick" data-slot="${sl.id}" data-cam="0" data-pdf="1">📑 Elegir archivo PDF del celular</button>`;
+      h+=`<button type="button" class="big-action" data-a="pick" data-slot="${sl.id}" data-cam="0">📁 Elegir el PDF guardado</button>`;
     }else if(sl.preferFile){
-      h+=`<button type="button" class="big-action" data-a="pick" data-slot="${sl.id}" data-cam="0">📁 Subir fotocopia o PDF del celular</button>`;
+      h+=`<button type="button" class="big-action" data-a="pick" data-slot="${sl.id}" data-cam="0">📁 Subir fotocopia o PDF guardado</button>`;
       h+=`<button type="button" class="alt-action" data-a="pick" data-slot="${sl.id}" data-cam="1">📷 O tomar foto con la cámara</button>`;
     }else{
       h+=`<button type="button" class="big-action" data-a="pick" data-slot="${sl.id}" data-cam="1">📷 Tomar foto ahora</button>`;
@@ -451,44 +474,42 @@ function renderSlotCard(sl,f,stepLabel){
   return h;
 }
 
+const ROLE_INFO={
+  pcd:{ic:'🙂',t:'La persona con discapacidad',s:'quien recibe el cuidado'},
+  cuid:{ic:'🤲',t:'La persona cuidadora',s:'usted, quien brinda el cuidado'}
+};
+function roleBar(roles,lead){
+  return `<div class="rbs">${lead?`<p class="rb-lead">${esc(lead)}</p>`:''}${roles.map(r=>`<div class="rb ${r}"><span class="rb-ic" aria-hidden="true">${ROLE_INFO[r].ic}</span><span class="rb-tx"><b>${ROLE_INFO[r].t}</b><small>${ROLE_INFO[r].s}</small></span></div>`).join('')}</div>`;
+}
+function whoHtml(d){
+  return d.who&&d.who.length?roleBar(d.who,d.whoLead||'Este documento es de:'):'';
+}
+function docLi(d){
+  return `<li class="${d.th}"><span class="sw"></span><span><b>${hl(esc(d.shortName))}</b></span></li>`;
+}
+
 function docView(d){
   const st=ans[d.k]||{};
   const files=docFiles[d.k]||{};
-  const idx=DOCS.indexOf(d);
-  const chipTxt=idx>=0?`Documento ${idx+1} de ${DOCS.length}`:'Ruta PDF · 5 documentos juntos';
-  let h=`<div class="${esc(d.th||'')}">`;
-  h+=`<div class="doc-hero">`;
-  h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip">${chipTxt}</span><button type="button" class="link-btn" data-a="goroute">↺ Cambiar ruta</button></div>`;
-  h+=`<h1 class="q">${hl(esc(d.t))}</h1>`;
-  h+=whoHtml(d.who,d.whoLead);
-  h+=`</div>`;
+  const label=d.k==='doc_all'?'Un solo archivo':`Documento ${DOCS.indexOf(d)+1} de ${DOCS.length}`;
+  let h=`<div class="${d.th}">`;
+  h+=`<div class="doc-hero"><span class="chip">${label}</span><h1 class="q">${hl(esc(d.t))}</h1>${whoHtml(d)}${d.idKey&&idType(d)?`<p class="hint" style="margin:8px 0 6px">Tipo de documento que usted indicó: <b style="color:#fff">${esc(idType(d))}</b></p>`:''}</div>`;
   if(d.rule)h+=`<div class="rule-box">${hl(esc(d.rule))}</div>`;
+  if(d.k==='doc_all')h+=`<ol class="doc-list" style="max-width:none">${DOCS.map(docLi).join('')}</ol>`;
 
   if(d.modeCards && !st.mode){
     h+=`<p class="hint">${hl(esc(d.qMode))}</p>`;
     h+=`<div class="opts grid">`;
-    d.modeCards.forEach((mc,i)=>{
-      h+=`<button type="button" class="mode-card" data-a="dmode" data-i="${i}">
-        ${mc.svg||''}
-        <span class="m-t">${hl(esc(mc.title))}</span>
-        <span class="m-s">${hl(esc(mc.sub))}</span>
-      </button>`;
+    d.modeCards.forEach((mc,idx)=>{
+      h+=`<button type="button" class="mode-card" data-a="dmode" data-i="${idx}">${mc.svg||''}<span class="m-t">${esc(mc.title)}</span><span class="m-s">${esc(mc.sub)}</span></button>`;
     });
     h+=`</div>`;
   }else{
     if(d.modeCards && st.mode){
-      h+=`<p class="hint" style="margin-bottom:8px">${hl(esc(d.qMode))}</p>`;
-      h+=`<div class="opts grid mode-switch">`;
-      d.modeCards.forEach((mc,i)=>{
-        const isSel=mc.val===st.mode;
-        h+=`<button type="button" class="mode-card compact ${isSel?'chosen':'other'}" data-a="dmode" data-i="${i}">
-          ${mc.svg||''}
-          <span class="mc-txt">
-            <span class="m-t">${hl(esc(mc.title))}</span>
-            <span class="m-s">${hl(esc(mc.sub))}</span>
-            <span class="m-tag">${isSel?'✓ Elegida':'Cambiar a esta'}</span>
-          </span>
-        </button>`;
+      h+=`<p class="hint" style="margin:14px 0 8px">Su elección. Si se equivocó, toque el otro botón:</p><div class="seg">`;
+      d.modeCards.forEach((mc,idx)=>{
+        const on=mc.val===st.mode;
+        h+=`<button type="button" class="seg-btn${on?' on':''}" data-a="dmode" data-i="${idx}" aria-pressed="${on}"><span class="seg-t">${esc(mc.tab||mc.title)}</span><span class="seg-s">${on?'✓ Elegida':'Toque para cambiar'}</span></button>`;
       });
       h+=`</div>`;
     }
@@ -503,39 +524,29 @@ function docView(d){
       h+=renderSlotCard(s1,f1,'Paso 1 de 2');
       if(f1)h+=renderSlotCard(s2,f2,'Paso 2 de 2');
     }else{
-      reqSlots.forEach((sl,i)=>{
-        const lbl=reqSlots.length>1?`Paso ${i+1} de ${reqSlots.length}`:'Paso 1';
+      reqSlots.forEach((sl,idx)=>{
+        const lbl=reqSlots.length>1?`Paso ${idx+1} de ${reqSlots.length}`:'Paso 1';
         h+=renderSlotCard(sl,files[sl.id],lbl);
       });
     }
-
     if(optSlots.length && reqSlots.every(s=>!!files[s.id])){
-      optSlots.forEach(sl=>{
-        h+=renderSlotCard(sl,files[sl.id],'Opcional');
-      });
+      optSlots.forEach(sl=>{h+=renderSlotCard(sl,files[sl.id],'Opcional');});
     }
-
     if(d.verifyText && reqSlots.every(s=>!!files[s.id])){
       const chk=!!st.verified;
       h+=`<div class="chk-card"><p style="margin:0 0 10px;font-size:1.1rem">Por último, toque el cuadro para confirmar:</p><button type="button" class="opt${chk?' sel':''}" data-a="dver" role="checkbox" aria-checked="${chk}"><span class="mark sq">✓</span><span>${hl(esc(d.verifyText))}</span></button></div>`;
     }
   }
-
+  h+=`</div>`;
   h+=`<input type="file" id="camIn" accept="image/*" capture="environment" style="display:none">`;
   h+=`<input type="file" id="fileIn" accept="image/*,application/pdf" style="display:none">`;
-  h+=`<input type="file" id="pdfIn" accept="application/pdf" style="display:none">`;
-  h+=`</div>`;
   return h;
 }
 
 function qView(it){
   const v=ans[it.k],n=it.sec;
   const hint={checkbox:'Puede marcar varias opciones. Cuando termine, toque “Siguiente”.',select_unico:'Toque su respuesta y luego “Siguiente”.',radio:'Toque su respuesta y luego “Siguiente”.',texto:'Escriba su respuesta en el cuadro blanco.',numero:'Use los botones + y − o escriba el número.',fecha:'Toque cada recuadro para elegir día, mes y año.'}[it.tipo];
-  const initRole=it.n<0?(it.n>=-3?['pcd']:['cuid']):[];
-  let h=`<span class="chip">${n?'Parte '+n+' de 13 · '+esc(secName(n)):'Datos iniciales'}</span>`;
-  h+=`<h1 class="q">${hl(esc(it.t))}</h1>`;
-  if(initRole.length)h+=whoHtml(initRole,'Datos de:');
-  h+=`<p class="hint">${hint}</p>`;
+  let h=`<span class="chip">${n?'Parte '+n+' de 13 · '+hl(esc(secName(n))):'Datos iniciales'}</span><h1 class="q">${hl(esc(it.t))}</h1>${it.n<0?roleBar([it.n>=-3?'pcd':'cuid'],'Esta pregunta es sobre:'):''}<p class="hint">${hint}</p>`;
   if(it.op&&it.op.length){
     if(it.op.length>12)h+=`<input class="inp search" id="sr" enterkeyhint="search" placeholder="🔍 Escriba aquí para buscar…" autocomplete="off">`;
     h+=`<div id="opts" class="opts ${it.op.length>8?'col':'grid'}">${optsHtml(it)}</div>`;
@@ -553,8 +564,7 @@ function foot(){
   if(docBy[cur]){
     const st=ans[cur]||{};
     if(docBy[cur].modeCards && !st.mode)msg='Toque una de las dos opciones de arriba para continuar';
-    else if(cur==='doc_all')msg='Suba el PDF con los 5 documentos y marque la confirmación';
-    else msg='Complete la foto o archivo y la confirmación para continuar';
+    else msg=cur==='doc_all'?'Elija el PDF y toque la confirmación para continuar':'Complete la foto o archivo y la confirmación para continuar';
   }
   f.innerHTML=(ok?'':`<p class="need">${msg}</p>`)+'<div class="row"><button class="btn back" data-a="back">← Atrás</button><button class="btn next" data-a="next"'+(ok?'':' disabled')+'>Siguiente →</button></div>';
 }
@@ -577,33 +587,25 @@ function render(){
   const s=seq(),i=s.indexOf(cur),pct=Math.max(0,Math.round(i/(s.length-1)*100));let m='',foot_='';
   const hd=`<header><div class="bar" role="progressbar" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div><button class="pill" data-a="zoom">Letra A+</button></header>`;
   if(cur==='welcome'){
-    m=`<div class="center"><p class="step">🤝</p><h1 class="big">Registro de cuidadores</h1><p class="hint">Le haremos unas preguntas sencillas sobre la ${hl('persona con discapacidad')} y la ${hl('persona cuidadora')}, y pediremos los documentos.<br>No hay afán, tómese su tiempo.</p><button class="btn next" data-a="next" style="margin:20px 0 0">¡Empezar!</button>${hasDraft?'<button class="btn back" data-a="resume" style="margin-top:6px">Continuar donde quedé</button>':''}${pendList.length?`<p class="warn">Hay ${pendList.length} registro(s) guardado(s) esperando internet.</p>`:''}</div>`;
+    m=`<div class="center"><p class="step">🤝</p><h1 class="big">Registro de cuidadores</h1><p class="hint">Le haremos unas preguntas sencillas y le ayudaremos con sus documentos.<br>No hay afán, tómese su tiempo.</p><button class="btn next" data-a="next" style="margin:20px 0 0">¡Empezar!</button>${hasDraft?'<button class="btn back" data-a="resume" style="margin-top:6px">Continuar donde quedé</button>':''}${pendList.length?`<p class="warn">Hay ${pendList.length} registro(s) guardado(s) esperando internet.</p>`:''}</div>`;
+  }
+  else if(cur==='route'){
+    m=`<div><h1 class="q">¿Cómo va a entregar los documentos?</h1><p class="hint">Toque la opción que prefiera. Más adelante puede cambiarla.</p><div class="opts col">${ROUTES.map(r=>`<button type="button" class="route-card${route===r.id?' chosen':''}" data-a="route" data-r="${r.id}"><span class="r-num">${r.n}</span><span class="r-ico">${r.ico}</span><span class="r-txt"><span class="m-t">${r.t}</span><span class="m-s">${r.s}</span></span></button>`).join('')}</div><div style="margin-top:18px"><button class="btn back" data-a="back">← Atrás</button></div></div>`;
   }
   else if(cur==='idoc'){
-    m=`<div class="center"><p class="step">📂</p><h1 class="big">Entrega de los 5 documentos</h1><p class="hint">Elija cómo prefiere entregar los documentos. Puede cambiar de ruta cuando quiera:</p><div class="opts col" style="width:100%;max-width:640px;text-align:left">${ROUTES.map(r=>`<button type="button" class="route-card${route===r.id?' chosen':''}" data-a="route" data-r="${r.id}"><span class="r-num">${r.n}</span><span class="r-ico">${r.ico}</span><span class="r-txt"><span class="m-t">${esc(r.t)}</span><span class="m-s">${esc(r.s)}</span></span></button>`).join('')}</div><details style="max-width:640px"><summary>Ver los 5 documentos que se piden</summary><ol class="doc-list" style="background:none;padding:6px 0 0;margin:0">${DOCS.map(d=>`<li class="${esc(d.th)}"><span class="sw"></span><span><b>${hl(esc(d.shortName))}</b></span></li>`).join('')}</ol></details><div style="display:flex;gap:12px;margin-top:12px"><button class="btn back" data-a="back">← Atrás</button>${route?'<button class="btn next" data-a="next" style="margin:0">Continuar →</button>':''}</div></div>`;
+    const isPdf=route==='pdf';
+    m=`<div class="center"><p class="step">${isPdf?'📑':'📸'}</p><h1 class="big">${isPdf?'Ahora un solo PDF':'Ahora vamos con 5 documentos'}</h1><p class="hint">${isPdf?'Prepare un solo archivo PDF que tenga estos 5 documentos:':'Le pediremos uno por uno. Si los tiene a la mano, les toma foto con este dispositivo; si ya los tiene guardados, los puede subir:'}</p><ol class="doc-list">${DOCS.map(docLi).join('')}</ol><div style="display:flex;gap:12px;margin-top:16px"><button class="btn back" data-a="back">← Atrás</button><button class="btn next" data-a="next" style="margin:0">Continuar →</button></div><button type="button" class="alt-action" data-a="goroute" style="max-width:560px">↩ Cambiar la forma de entregar los documentos</button></div>`;
   }
   else if(/^i\d+$/.test(cur)){
     const n=+cur.slice(1);
-    const sub=n===0
-      ?`Primero, unos datos básicos de la ${hl('persona con discapacidad')} y de la ${hl('persona cuidadora')}.`
-      :'Parte '+n+' de 13 del cuestionario';
-    m=`<div class="center"><p class="step">${n===0?'🪪':n+' / 13'}</p><h1 class="big">${esc(secName(n))}</h1><p class="hint">${sub}</p><div style="display:flex;gap:12px;margin-top:20px"><button class="btn back" data-a="back">← Atrás</button><button class="btn next" data-a="next" style="margin:0">Continuar →</button></div></div>`;
+    m=`<div class="center"><p class="step">${n===0?'🪪':n+' / 13'}</p><h1 class="big">${hl(esc(secName(n)))}</h1><p class="hint">${n===0?'Primero, unos datos básicos. En las preguntas de identificación y en los documentos verá estas dos marcas para saber de quién se habla:':'Parte '+n+' de 13 del cuestionario'}</p>${n===0?`<div style="width:100%;max-width:560px;text-align:left">${roleBar(['pcd','cuid'],'')}</div>`:''}<div style="display:flex;gap:12px;margin-top:20px"><button class="btn back" data-a="back">← Atrás</button><button class="btn next" data-a="next" style="margin:0">Continuar →</button></div></div>`;
   }
   else if(cur==='review'){
     const qs=ALL.filter(x=>x.k[0]==='c'||vis(x)).filter(has);
-    let docSec='';
-    if(route==='manual'){
-      const docsHtml=DOCS.map(d=>`<p><b>${hl(esc(d.t))}</b><br>${esc(docSummaryText(d))}</p>`).join('');
-      docSec=`<details open><summary>Documentos guardados (5 · Ruta manual)</summary>${docsHtml}</details>`;
-    }else if(route==='pdf'){
-      docSec=`<details open><summary>Documento guardado (Ruta PDF)</summary><p><b>${esc(DOC_ALL.t)}</b><br>${esc(docSummaryText(DOC_ALL))}</p></details>`;
-    }else{
-      docSec=`<details open><summary>Entrega de documentos (Ruta automática)</summary><p>Sin archivos adjuntos. Se enviarán únicamente las respuestas del formulario.</p></details>`;
-    }
-    const lead=route==='manual'?`Ya están listos los 5 documentos y sus ${qs.length} respuestas.`
-      :route==='pdf'?`Ya está listo el PDF con los documentos y sus ${qs.length} respuestas.`
-      :`Ya están listas sus ${qs.length} respuestas (Ruta automática).`;
-    m=`<div class="center"><p class="step">🎉</p><h1 class="big">¡Muy bien, terminamos!</h1><p class="hint">${lead}</p>${docSec}<details><summary>Ver respuestas (${qs.length})</summary>${qs.map(x=>`<p><b>${hl(esc(x.t))}</b><br>${esc(show(x))}</p>`).join('')}</details><div style="display:flex;gap:12px"><button class="btn back" data-a="back">← Atrás</button><button class="btn next" data-a="send" style="margin:0" ${sending?'disabled':''}>${sending?'Enviando…':'Enviar registro'}</button></div></div>`;
+    const r=route||'manual';
+    const docsHtml=r==='auto'?`<p>Ruta automática: no se adjuntan documentos.</p>`:r==='pdf'?`<p><b>PDF con todos los documentos</b><br>${esc(docSummaryText(DOC_ALL))}</p>`:DOCS.map(d=>`<p><b>${hl(esc(d.t))}</b><br>${esc(docSummaryText(d))}</p>`).join('');
+    const nDocs=r==='auto'?0:r==='pdf'?1:5;
+    m=`<div class="center"><p class="step">🎉</p><h1 class="big">¡Muy bien, terminamos!</h1><p class="hint">${r==='auto'?`Ya están listas sus ${qs.length} respuestas.`:`Ya están listos sus documentos y sus ${qs.length} respuestas.`}</p><details open><summary>${r==='auto'?'Documentos (ruta automática)':`Documentos guardados (${nDocs})`}</summary>${docsHtml}</details><details><summary>Ver respuestas (${qs.length})</summary>${qs.map(x=>`<p><b>${hl(esc(x.t))}</b><br>${esc(show(x))}</p>`).join('')}</details><div style="display:flex;gap:12px"><button class="btn back" data-a="back">← Atrás</button><button class="btn next" data-a="send" style="margin:0" ${sending?'disabled':''}>${sending?'Enviando…':'Enviar registro'}</button></div></div>`;
   }
   else if(cur==='done'||cur==='queued'){
     m=`<div class="center"><p class="step">${cur==='done'?'✅':'📥'}</p><h1 class="big">${cur==='done'?'¡Gracias! Registro enviado':'Guardado en el dispositivo'}</h1><p class="hint">${cur==='done'?'Ya puede entregar la tableta o cerrar esta ventana.':D.cfg.url.startsWith('PEGA')?'Falta configurar la URL de Google Apps Script (modo prueba).':'No hubo internet. Se enviará automáticamente cuando vuelva la conexión.'}</p><button class="btn next" data-a="reset" style="margin:20px 0 0">Nuevo registro</button></div>`;
@@ -623,15 +625,10 @@ function render(){
   bindFileInputs();
 }
 
-function processFile(file,opts={}){
+function processFile(file,maxMB=6){
   return new Promise((resolve,reject)=>{
-    const maxMB=opts.maxMB||6;
-    if(opts.pdfOnly && file.type!=='application/pdf'){
-      alert('Por favor seleccione un archivo en formato PDF.');
-      return reject();
-    }
     if(file.type==='application/pdf'){
-      if(file.size>maxMB*1024*1024){alert(`El PDF pesa más de ${maxMB} MB. Por favor suba uno más liviano.`);return reject();}
+      if(file.size>maxMB*1024*1024){alert('El PDF pesa más de '+maxMB+' MB. Por favor suba uno más liviano.');return reject();}
       const r=new FileReader();
       r.onload=()=>resolve({name:file.name,mime:'application/pdf',dataUrl:r.result});
       r.onerror=reject;
@@ -665,23 +662,23 @@ function processFile(file,opts={}){
   });
 }
 
-let activeSlot=null, activeOpts={};
+let activeSlot=null, activeMax=6, activePdfOnly=false;
 function bindFileInputs(){
   const handler=async e=>{
     const f=e.target.files&&e.target.files[0];
     if(!f||!activeSlot||!docBy[cur])return;
+    if(activePdfOnly&&f.type!=='application/pdf'){alert('Por favor elija un archivo PDF.');e.target.value='';return;}
     try{
-      const processed=await processFile(f,activeOpts);
+      const processed=await processFile(f,activeMax);
       docFiles[cur]=docFiles[cur]||{};
       docFiles[cur][activeSlot]=processed;
       render();
     }catch(err){console.error(err);}
     e.target.value='';
   };
-  const cIn=$('#camIn'),fIn=$('#fileIn'),pIn=$('#pdfIn');
+  const cIn=$('#camIn'),fIn=$('#fileIn');
   if(cIn)cIn.onchange=handler;
   if(fIn)fIn.onchange=handler;
-  if(pIn)pIn.onchange=handler;
 }
 
 document.addEventListener('click',e=>{
@@ -689,14 +686,11 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,it=by[cur],d=docBy[cur];
   if(a==='next')step(1);
   else if(a==='back')step(-1);
-  else if(a==='goroute')go('idoc');
-  else if(a==='route'){
-    route=b.dataset.r;
-    step(1);
-  }
   else if(a==='zoom'){zoom=(zoom+1)%3;document.documentElement.style.fontSize=[100,115,130][zoom]+'%'}
-  else if(a==='reset'){ans={};docFiles={};route=null;for(const k in dparts)delete dparts[k];clearDraft();sending=false;go('welcome')}
+  else if(a==='reset'){route=null;ans={};docFiles={};for(const k in dparts)delete dparts[k];clearDraft();sending=false;go('welcome')}
   else if(a==='resume'){resumeDraft()}
+  else if(a==='route'){route=b.dataset.r;step(1)}
+  else if(a==='goroute'){go('route')}
   else if(a==='send')submit();
   else if(a==='inc'||a==='dec'){ans[it.k]=Math.max(0,(+ans[it.k]||0)+(a==='inc'?1:-1));$('#in').value=ans[it.k];foot()}
   else if(a==='opt'){
@@ -708,15 +702,24 @@ document.addEventListener('click',e=>{
   else if(a==='dmode'&&d){
     const mc=d.modeCards[+b.dataset.i];
     ans[d.k]=ans[d.k]||{};
-    if(ans[d.k].mode!==mc.val){ans[d.k].mode=mc.val;docFiles[d.k]={};delete ans[d.k].verified;}
+    if(ans[d.k].mode!==mc.val){
+      const hasF=Object.keys(docFiles[d.k]||{}).length>0;
+      if(hasF&&!confirm('Si cambia de opción, se borrarán las fotos o archivos que ya agregó en este documento. ¿Desea cambiar?'))return;
+      ans[d.k].mode=mc.val;docFiles[d.k]={};delete ans[d.k].verified;
+    }
+    render();
+  }
+  else if(a==='resetmode'&&d){
+    delete ans[d.k];
+    docFiles[d.k]={};
     render();
   }
   else if(a==='pick'&&d){
     activeSlot=b.dataset.slot;
     const sl=docSlots(d).find(x=>x.id===activeSlot)||{};
-    activeOpts={maxMB:sl.maxMB||6,pdfOnly:!!sl.pdfOnly||b.dataset.pdf==='1'};
-    const inp=activeOpts.pdfOnly?$('#pdfIn'):(b.dataset.cam==='1'?$('#camIn'):$('#fileIn'));
-    if(inp)inp.click();
+    activeMax=sl.maxMB||6;activePdfOnly=!!sl.pdfOnly;
+    const inp=b.dataset.cam==='1'?$('#camIn'):$('#fileIn');
+    if(inp){if(b.dataset.cam!=='1')inp.accept=sl.pdfOnly?'application/pdf':'image/*,application/pdf';inp.click();}
   }
   else if(a==='deldoc'&&d){
     if(docFiles[d.k])delete docFiles[d.k][b.dataset.slot];
@@ -786,35 +789,25 @@ async function submit(){
   const fila={};
   ALL.forEach(x=>{fila[x.col]=(x.k[0]==='c'||vis(x))?show(x):''});
   const docsPayload=[];
-  if(route==='manual'){
-    DOCS.forEach(d=>{
-      const files=docFiles[d.k]||{};
-      fila[d.col]=docSummaryText(d);
-      Object.entries(files).forEach(([slotId,f])=>{
-        const ext=f.mime==='application/pdf'?'pdf':'jpg';
-        docsPayload.push({
-          col:d.col,
-          nombreArchivo:`${d.k}_${slotId}.${ext}`,
-          mimeType:f.mime,
-          base64:f.dataUrl.split(',')[1]||''
-        });
-      });
-    });
-  }else if(route==='pdf'){
-    const f=(docFiles[DOC_ALL.k]||{}).ambas;
-    DOCS.forEach((d,i)=>{
-      fila[d.col]=i===0?`Ruta PDF · ${docSummaryText(DOC_ALL)}`:'Incluido en PDF único (Ruta PDF)';
-    });
-    if(f){
+  const r=route||'manual';
+  DOCS.forEach(d=>{
+    if(r==='pdf'){fila[d.col]='Ruta PDF único: incluido en el PDF adjunto (carpeta de '+DOCS[0].shortName+')';return;}
+    if(r==='auto'){fila[d.col]='Ruta automática: sin documentos adjuntos';return;}
+    const files=docFiles[d.k]||{};
+    fila[d.col]=docSummaryText(d);
+    Object.entries(files).forEach(([slotId,f])=>{
+      const ext=f.mime==='application/pdf'?'pdf':'jpg';
       docsPayload.push({
-        col:DOC_ALL.col,
-        nombreArchivo:'documentos_completos.pdf',
-        mimeType:'application/pdf',
+        col:d.col,
+        nombreArchivo:`${d.k}_${slotId}.${ext}`,
+        mimeType:f.mime,
         base64:f.dataUrl.split(',')[1]||''
       });
-    }
-  }else{
-    DOCS.forEach(d=>{fila[d.col]='Ruta automática (sin adjuntos)';});
+    });
+  });
+  if(r==='pdf'){
+    const f=(docFiles.doc_all||{}).ambas;
+    if(f)docsPayload.push({col:DOCS[0].col,nombreArchivo:'doc_todos_en_un_pdf.pdf',mimeType:f.mime,base64:f.dataUrl.split(',')[1]||''});
   }
   const rec={
     id:Date.now()+'-'+Math.random().toString(36).slice(2,8),
