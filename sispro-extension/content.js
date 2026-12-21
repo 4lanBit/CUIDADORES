@@ -13,11 +13,12 @@
 (function (global) {
   'use strict';
 
-  var CONTENT_VERSION = '1.2.0';
+  var CONTENT_VERSION = '1.3.0';
   if (global.__SISPRO_CONTENT_VERSION === CONTENT_VERSION) return;
   global.__SISPRO_CONTENT_VERSION = CONTENT_VERSION;
   global.__SISPRO_CONTENT_LOADED = true;
 
+  var showOkHighlights = false;
   var SCHEMA = global.SISPRO_SCHEMA;
   var EXACT = global.SISPRO_EXACT_MAPPINGS || {};
 
@@ -203,6 +204,7 @@
   }
 
   function highlightElement(el, kind, message) {
+    if (kind !== 'warn' && !showOkHighlights) return;
     var target = getVisualTarget(el);
     if (!target || !target.style) return;
     if (!target.hasAttribute('data-sispro-hl')) {
@@ -211,8 +213,8 @@
       target.setAttribute('data-sispro-hl', kind);
     }
     var color = kind === 'warn' ? '#f59e0b' : '#1fa044';
-    target.style.outline = '3px solid ' + color;
-    target.style.outlineOffset = '2px';
+    target.style.outline = '2px solid ' + color;
+    target.style.outlineOffset = '1px';
 
     // Ubicar el badge ✓ / ⚠ en el label de .el-form-item para no tapar el texto del campo
     var formItem = el.closest && el.closest('.el-form-item');
@@ -1223,6 +1225,7 @@
   async function fillSispro(record, options) {
     var opts = options || {};
     var expandAll = opts.expandAllSections !== false;
+    showOkHighlights = !!opts.showOkHighlights;
     var debugLog = [];
     var t0 = Date.now();
     var ts = function () { return '+' + (Date.now() - t0) + 'ms'; };
@@ -1247,7 +1250,7 @@
     var scopeLabel = getScopeLabel(scope);
     var totalMatched = 0;
 
-    debugLog.push(ts() + ' Motor content.js v' + CONTENT_VERSION + ' | path=' + location.pathname + ' | expandAll=' + expandAll);
+    debugLog.push(ts() + ' Motor content.js v' + CONTENT_VERSION + ' | path=' + location.pathname + ' | expandAll=' + expandAll + ' | highlightOk=' + showOkHighlights);
     debugLog.push(ts() + ' Overlays: total=' + allOverlays.length + ', visibles(z)=' + JSON.stringify(visOverlayZs) + ' | Ambito=' + scopeLabel);
 
     var collapseItems = Array.prototype.slice.call(
@@ -1339,10 +1342,14 @@
       ', omitidosCond=' + skippedConditional.length
     );
 
+    var frameUrl = (location.origin && location.origin !== 'null')
+      ? (location.origin + location.pathname)
+      : (location.href || 'about:blank');
+
     return {
       ok: true,
       version: CONTENT_VERSION,
-      frameUrl: location.origin + location.pathname,
+      frameUrl: frameUrl,
       scopeLabel: scopeLabel,
       chapters: chaptersReport,
       totalMatched: totalMatched,

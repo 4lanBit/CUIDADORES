@@ -12,7 +12,7 @@
       <img src="icons/icon48.png" alt="" class="logo">
       <div>
         <h1>Asistente SISPRO</h1>
-        <p class="subtitle">Registro de cuidadores RLCPD · v1.2.0</p>
+        <p class="subtitle">Registro de cuidadores RLCPD · v1.3.0</p>
       </div>
     </div>
     <span id="connBadge" class="badge off">Sin probar</span>
@@ -79,7 +79,10 @@
         <div class="card">
           <h3>Marcar estado en Google Sheets</h3>
           <input type="text" id="notaSispro" class="input sm" placeholder="Nota o número de radicado (opcional)">
-          <button type="button" id="btnMarkSispro" class="btn success full">✅ Marcar como registrado en SISPRO</button>
+          <div class="btn-stack">
+            <button type="button" id="btnMarkSispro" class="btn success full">✅ Marcar como registrado en SISPRO</button>
+            <button type="button" id="btnMarkPending" class="btn warn-outline sm full" hidden>↩️ Volver a Pendiente</button>
+          </div>
           <p class="hint">La extensión nunca pulsa "Guardar" ni "Enviar" en SISPRO: revisa siempre antes de radicar.</p>
         </div>
 
@@ -114,6 +117,14 @@
           <button type="button" id="btnTestConn" class="btn secondary sm">Probar conexión</button>
         </div>
         <div id="cfgStatus" class="info-box" hidden></div>
+      </div>
+
+      <div class="card">
+        <h3>Preferencias visuales</h3>
+        <label class="check-row" style="margin-bottom:0">
+          <input type="checkbox" id="cfgHighlightOk">
+          <span>Mostrar marcos verdes al llenar campos en SISPRO (desactivado = interfaz limpia; solo marca en amarillo si hay algo por revisar)</span>
+        </label>
       </div>
 
       <div class="card">

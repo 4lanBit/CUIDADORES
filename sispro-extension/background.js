@@ -101,7 +101,8 @@ chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
           id: msg.id || '',
           rowIndex: msg.rowIndex,
           estado: msg.estado || 'Registrado en SISPRO',
-          nota: msg.nota || ''
+          nota: msg.nota || '',
+          clearNota: !!msg.clearNota
         })
       }, 25000);
     }

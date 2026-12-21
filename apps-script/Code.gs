@@ -1,5 +1,5 @@
 /**
- * Google Apps Script Backend v2.1 - Registro de Cuidadores (SISPRO RLCPD)
+ * Google Apps Script Backend v2.2 - Registro de Cuidadores (SISPRO RLCPD)
  *
  * Compatible 100% con el esquema existente de index.html y con envios v1 (antiguos).
  * Soporta:
@@ -375,7 +375,7 @@ function doGet(e) {
       return jsonOut_({
         ok: true,
         protocol: 'v2',
-        version: '2.1',
+        version: '2.2',
         timestamp: new Date().toISOString()
       });
     }
@@ -651,10 +651,13 @@ function handleMarkSispro_(payload) {
       return jsonOut_({ ok: false, error: 'No se encontró el registro para marcar en SISPRO' });
     }
 
+    var esRegistrado = normSearch_(estado).indexOf('registrado') !== -1;
     setCellValue_(sheet, rowNum, headers, 'Estado SISPRO', estado);
-    setCellValue_(sheet, rowNum, headers, 'Fecha SISPRO', new Date());
+    setCellValue_(sheet, rowNum, headers, 'Fecha SISPRO', esRegistrado ? new Date() : '');
     if (nota) {
       setCellValue_(sheet, rowNum, headers, 'Nota SISPRO', nota);
+    } else if (payload.clearNota || !esRegistrado) {
+      setCellValue_(sheet, rowNum, headers, 'Nota SISPRO', '');
     }
     SpreadsheetApp.flush();
 

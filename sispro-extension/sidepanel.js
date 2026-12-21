@@ -4,12 +4,13 @@
 (function () {
   'use strict';
 
-  var PANEL_VERSION = '1.2.0';
+  var PANEL_VERSION = '1.3.0';
   var SCHEMA = window.SISPRO_SCHEMA;
   var state = {
     cfg: {
       url: (SCHEMA && SCHEMA.defaultUrl) || '',
-      token: ''
+      token: '',
+      showOkHighlights: false
     },
     records: [],
     selected: null,
@@ -76,11 +77,14 @@
   function loadConfig() {
     return new Promise(function (resolve) {
       if (!chrome.storage || !chrome.storage.local) return resolve(state.cfg);
-      chrome.storage.local.get(['gasUrl', 'gasToken'], function (res) {
+      chrome.storage.local.get(['gasUrl', 'gasToken', 'showOkHighlights'], function (res) {
         if (res && res.gasUrl) state.cfg.url = res.gasUrl;
         if (res && res.gasToken) state.cfg.token = res.gasToken;
+        state.cfg.showOkHighlights = !!(res && res.showOkHighlights);
         $('#cfgUrl').value = state.cfg.url;
         $('#cfgToken').value = state.cfg.token;
+        var hl = $('#cfgHighlightOk');
+        if (hl) hl.checked = state.cfg.showOkHighlights;
         resolve(state.cfg);
       });
     });
@@ -89,8 +93,14 @@
   function saveConfig() {
     state.cfg.url = $('#cfgUrl').value.trim();
     state.cfg.token = $('#cfgToken').value.trim();
+    var hl = $('#cfgHighlightOk');
+    state.cfg.showOkHighlights = !!(hl && hl.checked);
     return new Promise(function (resolve) {
-      chrome.storage.local.set({ gasUrl: state.cfg.url, gasToken: state.cfg.token }, function () {
+      chrome.storage.local.set({
+        gasUrl: state.cfg.url,
+        gasToken: state.cfg.token,
+        showOkHighlights: state.cfg.showOkHighlights
+      }, function () {
         showToast('Configuración guardada', 'ok');
         resolve();
       });
@@ -214,6 +224,9 @@
           (rec.estadoDocs ? '<span>📎 ' + esc(rec.estadoDocs) + '</span>' : '') +
           (rec.ruta ? '<span>Ruta: ' + esc(rec.ruta) + '</span>' : '') +
         '</div>' +
+        ((done && !rec._local)
+          ? '<div class="rec-actions"><button type="button" class="mini-action" data-set-pending="' + idx + '">↩️ Volver a pendiente</button></div>'
+          : '') +
       '</div>';
     }).join('');
   }
@@ -284,8 +297,22 @@
       docsBox.innerHTML = '';
     }
 
-    // Deshabilitar marcado en Sheets para respaldos locales sin ID/token
-    $('#btnMarkSispro').disabled = !!rec._local && !state.cfg.token;
+    // Configurar botones de estado SISPRO (permitir volver a Pendiente si ya esta registrado)
+    var markBtn = $('#btnMarkSispro');
+    if (done) {
+      markBtn.textContent = '💾 Actualizar nota de radicado';
+      markBtn.className = 'btn secondary sm full';
+    } else {
+      markBtn.textContent = '✅ Marcar como registrado en SISPRO';
+      markBtn.className = 'btn success full';
+    }
+    markBtn.disabled = !!rec._local && !state.cfg.token;
+
+    var pendBtn = $('#btnMarkPending');
+    if (pendBtn) {
+      pendBtn.hidden = !done || !!rec._local;
+      pendBtn.disabled = !state.cfg.token;
+    }
     renderAnswersList('');
   }
 
@@ -363,12 +390,14 @@
       if (!r || !r.ok) return;
       if (!scopeLabel && r.scopeLabel) scopeLabel = r.scopeLabel;
       if (!contentVersion && r.version) contentVersion = r.version;
-      if (Array.isArray(r.debugLog) && r.debugLog.length) {
+      var hasChapters = Array.isArray(r.chapters) && r.chapters.length > 0;
+      var isBlankFrame = /^(about:blank|nullblank|blank)$/i.test(String(r.frameUrl || '').trim()) || /^null/i.test(String(r.frameUrl || '').trim());
+      if (Array.isArray(r.debugLog) && r.debugLog.length && !(isBlankFrame && !(r.totalMatched > 0) && !hasChapters)) {
         debugLines.push('--- Frame: ' + (r.frameUrl || 'desconocido') + ' (motor v' + (r.version || 'antiguo') + ') ---');
         debugLines = debugLines.concat(r.debugLog);
       }
       totalMatched += r.totalMatched || 0;
-      if (Array.isArray(r.chapters) && r.chapters.length) {
+      if (hasChapters) {
         chapters = chapters.concat(r.chapters);
       }
       (r.filled || []).forEach(function (x) { filledMap[x.key] = x; });
@@ -410,7 +439,10 @@
       }
       var frameResults = await runOnAllFrames(tab.id, 'fill', {
         record: state.selected,
-        options: { expandAllSections: expandAll }
+        options: {
+          expandAllSections: expandAll,
+          showOkHighlights: !!state.cfg.showOkHighlights
+        }
       });
       var agg = aggregateFillReports(frameResults);
       state.lastFillDebug = agg.debugLog.join('\n') || 'Sin líneas de depuración';
@@ -478,35 +510,67 @@
     }
   }
 
-  async function onMarkSispro() {
-    if (!state.selected) return;
+  async function updateRecordSisproState(rec, targetEstado, nota, clearNota, triggerBtn) {
+    if (!rec) return;
     if (!state.cfg.url || !state.cfg.token) {
       showToast('Configura URL y API_TOKEN primero', 'err');
       switchTab('config');
       return;
     }
-    var btn = $('#btnMarkSispro');
-    btn.disabled = true;
-    var nota = $('#notaSispro').value.trim();
+    if (triggerBtn) triggerBtn.disabled = true;
     var res = await sendBg({
       type: 'GAS_MARK_SISPRO',
       url: state.cfg.url,
       token: state.cfg.token,
-      id: state.selected.id || '',
-      rowIndex: state.selected.rowIndex,
-      estado: 'Registrado en SISPRO',
-      nota: nota
+      id: rec.id || '',
+      rowIndex: rec.rowIndex,
+      estado: targetEstado,
+      nota: clearNota ? '' : nota,
+      clearNota: !!clearNota
     });
-    btn.disabled = false;
+    if (triggerBtn) triggerBtn.disabled = false;
     if (!res.ok) {
       showToast('Error: ' + res.error, 'err');
       return;
     }
-    state.selected.estadoSispro = 'Registrado en SISPRO';
-    state.selected.notaSispro = nota;
-    renderSelected();
+    rec.estadoSispro = targetEstado;
+    rec.notaSispro = clearNota ? '' : nota;
+    if (targetEstado === 'Pendiente') {
+      rec.fechaSispro = '';
+    }
+    if (state.selected === rec) {
+      $('#notaSispro').value = rec.notaSispro || '';
+      renderSelected();
+    }
     renderRecords();
-    showToast('Marcado como registrado en Google Sheets', 'ok');
+    showToast(
+      targetEstado === 'Pendiente'
+        ? 'Registro devuelto a Pendiente'
+        : 'Marcado como registrado en Google Sheets',
+      'ok'
+    );
+  }
+
+  function onMarkSispro() {
+    if (!state.selected) return;
+    updateRecordSisproState(
+      state.selected,
+      'Registrado en SISPRO',
+      $('#notaSispro').value.trim(),
+      false,
+      $('#btnMarkSispro')
+    );
+  }
+
+  function onMarkPending() {
+    if (!state.selected) return;
+    updateRecordSisproState(
+      state.selected,
+      'Pendiente',
+      '',
+      true,
+      $('#btnMarkPending')
+    );
   }
 
   async function onDiagnose() {
@@ -606,6 +670,15 @@
     $('#importJsonInput').addEventListener('change', onImportJsonFile);
 
     $('#recordsList').addEventListener('click', function (e) {
+      var pendingBtn = e.target.closest('[data-set-pending]');
+      if (pendingBtn) {
+        e.stopPropagation();
+        var pendingRec = state.records[Number(pendingBtn.dataset.setPending)];
+        if (pendingRec) {
+          updateRecordSisproState(pendingRec, 'Pendiente', '', true, pendingBtn);
+        }
+        return;
+      }
       var card = e.target.closest('[data-rec-idx]');
       if (!card) return;
       var rec = state.records[Number(card.dataset.recIdx)];
@@ -618,6 +691,8 @@
     $('#btnAutofillCurrent').addEventListener('click', function () { onAutofill(false); });
     $('#btnClearMarks').addEventListener('click', onClearMarks);
     $('#btnMarkSispro').addEventListener('click', onMarkSispro);
+    var pendBtn = $('#btnMarkPending');
+    if (pendBtn) pendBtn.addEventListener('click', onMarkPending);
 
     $('#answerSearch').addEventListener('input', function (e) {
       renderAnswersList(e.target.value);
@@ -637,6 +712,21 @@
     $('#cfgShowToken').addEventListener('change', function (e) {
       $('#cfgToken').type = e.target.checked ? 'text' : 'password';
     });
+    var hlChk = $('#cfgHighlightOk');
+    if (hlChk) {
+      hlChk.addEventListener('change', function (e) {
+        state.cfg.showOkHighlights = !!e.target.checked;
+        if (chrome.storage && chrome.storage.local) {
+          chrome.storage.local.set({ showOkHighlights: state.cfg.showOkHighlights });
+        }
+        showToast(
+          state.cfg.showOkHighlights
+            ? 'Marcos verdes activados'
+            : 'Modo limpio activado (sin marcos verdes)',
+          'ok'
+        );
+      });
+    }
     $('#btnSaveCfg').addEventListener('click', saveConfig);
     $('#btnTestConn').addEventListener('click', testConnection);
     $('#btnDiagnose').addEventListener('click', onDiagnose);
