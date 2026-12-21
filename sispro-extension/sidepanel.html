@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Asistente SISPRO - Cuidadores</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" class="logo">
+      <div>
+        <h1>Asistente SISPRO</h1>
+        <p class="subtitle">Registro de cuidadores RLCPD</p>
+      </div>
+    </div>
+    <span id="connBadge" class="badge off">Sin probar</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="records" role="tab" aria-selected="true">Registros</button>
+    <button type="button" class="tab" data-tab="fill" role="tab" aria-selected="false">Llenar SISPRO</button>
+    <button type="button" class="tab" data-tab="config" role="tab" aria-selected="false">Config / Diag</button>
+  </nav>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <main>
+    <!-- TAB 1: REGISTROS -->
+    <section id="tab-records" class="panel active">
+      <div class="toolbar">
+        <input type="search" id="searchInput" class="input" placeholder="Buscar por nombre o cédula…">
+        <div class="row-gap">
+          <select id="estadoFilter" class="input sm">
+            <option value="pendientes">Pendientes</option>
+            <option value="todos">Todos</option>
+            <option value="registrados">Registrados</option>
+          </select>
+          <button type="button" id="btnRefresh" class="btn secondary sm">Actualizar</button>
+        </div>
+        <div class="row-gap">
+          <button type="button" id="btnImportJson" class="btn outline sm full">Importar respaldo (.json)</button>
+          <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
+        </div>
+      </div>
+
+      <div id="recordsStatus" class="info-box" hidden></div>
+      <div id="recordsList" class="cards"></div>
+    </section>
+
+    <!-- TAB 2: LLENAR SISPRO -->
+    <section id="tab-fill" class="panel" hidden>
+      <div id="fillEmpty" class="empty-state">
+        <p>Selecciona una persona en la pestaña <strong>Registros</strong> (o importa un archivo de respaldo <code>.json</code>).</p>
+        <button type="button" id="btnGoRecords" class="btn secondary">Ver registros</button>
+      </div>
+
+      <div id="fillContent" hidden>
+        <div class="card hero">
+          <div class="hero-top">
+            <span id="activeStatusPill" class="pill pending">Pendiente</span>
+            <button type="button" id="btnBackToList" class="link-btn">Cambiar</button>
+          </div>
+          <div id="activeQuickCopy" class="quick-grid"></div>
+          <div id="activeDocs" class="docs-box" hidden></div>
+        </div>
+
+        <div class="action-stack">
+          <button type="button" id="btnAutofill" class="btn primary big">⚡ Autollenar esta pantalla de SISPRO</button>
+          <button type="button" id="btnClearMarks" class="btn outline sm">Limpiar marcas en la página</button>
+        </div>
+
+        <div id="fillReport" class="report-box" hidden></div>
+
+        <div class="card">
+          <h3>Marcar estado en Google Sheets</h3>
+          <input type="text" id="notaSispro" class="input sm" placeholder="Nota o número de radicado (opcional)">
+          <button type="button" id="btnMarkSispro" class="btn success full">✅ Marcar como registrado en SISPRO</button>
+          <p class="hint">La extensión nunca pulsa "Guardar" ni "Enviar" en SISPRO: revisa siempre antes de radicar.</p>
+        </div>
+
+        <div class="card">
+          <div class="ans-head">
+            <h3>Respuestas del formulario</h3>
+            <input type="search" id="answerSearch" class="input sm" placeholder="Filtrar pregunta…">
+          </div>
+          <div id="answersList" class="answers-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONFIGURACIÓN Y DIAGNÓSTICO -->
+    <section id="tab-config" class="panel" hidden>
+      <div class="card">
+        <h3>Conexión con Google Sheets</h3>
+        <label class="field">
+          <span>URL del Web App (Apps Script)</span>
+          <input type="url" id="cfgUrl" class="input sm" placeholder="https://script.google.com/macros/s/.../exec">
+        </label>
+        <label class="field">
+          <span>API_TOKEN (configurado en Code.gs)</span>
+          <input type="password" id="cfgToken" class="input sm" placeholder="Tu clave secreta API_TOKEN">
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="cfgShowToken">
+          <span>Mostrar token</span>
+        </label>
+        <div class="row-gap">
+          <button type="button" id="btnSaveCfg" class="btn primary sm">Guardar</button>
+          <button type="button" id="btnTestConn" class="btn secondary sm">Probar conexión</button>
+        </div>
+        <div id="cfgStatus" class="info-box" hidden></div>
+      </div>
+
+      <div class="card">
+        <h3>Diagnóstico del formulario SISPRO</h3>
+        <p class="hint">Inspecciona los controles de la pestaña actual de SISPRO para verificar cuántos campos se detectan automáticamente. <strong>Privacidad:</strong> nunca incluye lo que esté escrito en las casillas (<code>[OMITIDO]</code>).</p>
+        <button type="button" id="btnDiagnose" class="btn secondary full">🔍 Diagnosticar formulario SISPRO actual</button>
+        <div id="diagSummary" class="report-box" hidden></div>
+        <div id="diagActions" class="row-gap" hidden>
+          <button type="button" id="btnCopyDiag" class="btn outline sm">📋 Copiar diagnóstico</button>
+          <button type="button" id="btnDownloadDiag" class="btn outline sm">💾 Descargar JSON</button>
+        </div>
+        <pre id="diagPreview" class="code-box" hidden></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="schema.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

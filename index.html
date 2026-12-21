@@ -134,6 +134,38 @@ details p{margin:.5em 0;font-weight:600}details b{color:#fff}
 .route-card .m-s{font-size:1.1rem;font-weight:600;color:#3d3a66}
 :focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Progreso de envío, alertas y rescate de registros ===== */
+.prog-box{width:100%;max-width:620px;background:#ffffff14;border:3px solid #ffffff38;border-radius:var(--r);padding:20px;margin:10px 0;text-align:left}
+.prog-bar{height:22px;background:#ffffff24;border-radius:12px;overflow:hidden;margin:12px 0}
+.prog-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#25c252);border-radius:12px;transition:width .35s ease}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:1.1rem;font-weight:800;color:var(--soft)}
+.prog-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.prog-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#ffffff12;font-size:1.05rem;font-weight:700}
+.prog-item.ok{background:#157a324d;border:2px solid #25c252}
+.prog-item.run{background:#ffd23f2e;border:2px solid #ffd23f}
+.prog-item.err{background:#d938384d;border:2px solid #ff6b6b}
+.prog-item.wait{opacity:.75}
+.err-box{width:100%;max-width:620px;background:#fff3cd;color:#3a1d00;border:4px solid #ff9800;border-radius:var(--r);padding:16px 20px;text-align:left;font-size:1.15rem;font-weight:800}
+.err-box.crit{background:#ffe1e1;color:#5c0c0c;border-color:#d93838}
+.err-box p{margin:6px 0}
+.pend-card{width:100%;max-width:620px;background:#ffd23f1f;border:3px solid #ffd23f;border-radius:var(--r);padding:18px;margin-top:18px;text-align:left}
+.pend-card h2{margin:0 0 8px;font-size:1.3rem;color:#ffd23f}
+.pend-item{background:#14123a99;border:2px solid #ffffff2e;border-radius:16px;padding:12px 14px;margin-top:10px}
+.pend-item b{display:block;font-size:1.1rem;color:#fff}
+.pend-item small{display:block;font-size:.98rem;color:var(--soft);margin:4px 0 8px}
+.pend-actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn-row-stack{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin-top:10px}
+.btn-sec{min-height:62px;padding:12px 20px;border:2px solid #ffffff59;border-radius:18px;background:#ffffff1f;color:#fff;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer}
+.btn-sec:active{transform:translateY(2px)}
+.btn-warn{min-height:66px;padding:12px 20px;border:0;border-radius:18px;background:#ffd23f;color:var(--ink);font:inherit;font-size:1.2rem;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #0004}
+.btn-danger{min-height:46px;padding:8px 14px;border:0;border-radius:14px;background:#d93838;color:#fff;font:inherit;font-size:.98rem;font-weight:800;cursor:pointer}
+.btn-sm{min-height:46px;padding:8px 14px;border:2px solid #ffffff4d;border-radius:14px;background:#ffffff24;color:#fff;font:inherit;font-size:.98rem;font-weight:800;cursor:pointer}
+.btn-link{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;padding:10px 14px}
+.webview-tip{width:100%;max-width:620px;background:#4a62d83d;border:3px solid #a3b1ff;border-radius:var(--r);padding:14px 18px;margin-bottom:8px;text-align:left;font-size:1.05rem}
+.webview-tip b{color:#fff}
+.tech-pre{white-space:pre-wrap;word-break:break-word;background:#0d0924;color:#d6e4ff;padding:12px;border-radius:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem;margin:8px 0 0}
+.fsize{color:var(--soft);font-size:.98rem;margin:0 0 10px;font-weight:700}
 </style></head><body><div id="app"></div>
 <script>
 const D={"cfg":{"url":"https://script.google.com/macros/s/AKfycbzVu-JC6d0PGcQUBbmhMLkiY6W15ue0EJBQrJG24r3nHJbp607yd4TbGputUDxpQ6ZS/exec","hoja":""},"c":[{"k":"c0","t":"Nombre completo de la persona con discapacidad","tipo":"texto","col":"Nombre completo de la persona con discapacidad","ob":true,"sec":0,"n":-1},{"k":"c1","t":"Tipo de documento de identidad de la persona con discapacidad","tipo":"select_unico","op":["Cédula de ciudadanía","Tarjeta de identidad","Registro civil","Cédula de extranjería","Pasaporte","Permiso por Protección Temporal (PPT)","Permiso especial de permanencia (PEP)","Otro"],"col":"Tipo de documento de identidad de la persona con discapacidad","ob":true,"sec":0,"n":-2},{"k":"c2","t":"Numero de identificación de la persona con discapacidad","tipo":"texto","col":"Numero de identificación de la persona con discapacidad","ob":true,"sec":0,"n":-3},{"k":"c3","t":"Nombre completo de la persona cuidadora","tipo":"texto","col":"Nombre completo de la persona cuidadora","ob":true,"sec":0,"n":-4},{"k":"c4","t":"Tipo de documento de identidad de la persona cuidadora","tipo":"select_unico","op":["Cédula de ciudadanía","Tarjeta de identidad","Registro civil","Cédula de extranjería","Pasaporte","Permiso por Protección Temporal (PPT)","Permiso especial de permanencia (PEP)","Otro"],"col":"Tipo de documento de identidad de la persona cuidadora","ob":true,"sec":0,"n":-5},{"k":"c5","t":"Numero de Identificación de la persona cuidadora","tipo":"texto","col":"Numero de Identificación de la persona cuidadora","ob":true,"sec":0,"n":-6},{"k":"c6","t":"¿Desde qué fecha realiza las actividades de cuidado?","tipo":"fecha","col":"Desde que fecha realizas las actividades de cuidado?","ob":true,"sec":0,"n":-7}],"q":[{"k":"q6","n":6,"t":"6. ¿Cuál es su sexo?","tipo":"select_unico","ob":true,"op":["Hombre","Mujer","Indeterminado o Intersexual"],"col":"6. ¿Cuál es su sexo?","sec":1},{"k":"q7","n":7,"t":"7. ¿Cuál es su estado civil ?","tipo":"select_unico","ob":true,"op":["Casado","Divorciado","Soltero","Unión Marital de Hecho","Viudo"],"col":"7. ¿Cuál es su estado civil ?","sec":1},{"k":"q8","n":8,"t":"8. ¿Cuál es su país de nacimiento?","tipo":"select_unico","ob":true,"op":["AFGANISTÁN","ALBANIA","ANTÁRTIDA","ARGELIA","SAMOA AMERICANA","ANDORRA","ANGOLA","ANTIGUA Y BARBUDA","AZERBAIYÁN","ARGENTINA","AUSTRALIA","AUSTRIA","BAHAMAS","BARÉIN","BANGLADÉS","ARMENIA","BARBADOS","BÉLGICA","BERMUDA","BUTÁN","BOLIVIA","BOSNIA-HERZEGOVINA","BOTSUANA","ISLA BOUVET","BRAZIL","BELICE","TERRITORIO BRITÁNICO DEL OCÉANO ÍNDICO","ISLAS SOLOMON","ISLAS VÍRGENES BRITÁNICAS","BRUNÉI","BULGARIA","MYANMAR (FORMER BURMA)","BURUNDI","BIELORRUSIA","CAMBOYA","CAMERÚN","CANADÁ","CABO VERDE","ISLAS CAIMÁN","REPÚBLICA CENTROAFRICANA","SRI LANKA","CHAD","CHILE","CHINA","TAIWAN","ISLA DE NAVIDAD","ISLAS COCOS","COLOMBIA","COMORAS","MAYOTTE","CONGO","REPÚBLICA DEMOCRÁTICA DEL CONGO","ISLAS COOK","COSTA RICA","CROACIA","CUBA","CHIPRE","REPÚBLICA CHECA","BENIN","DINAMARCA","DOMINICA","REPÚBLICA DOMINICANA","ECUADOR","EL SALVADOR","GUINEA ECUATORIAL","ETIOPIA","ERITREA","ESTONIA","ISLAS FEROE","ISLAS MALVINAS","ISLAS GEORGIAS DEL SUR Y SANDWICH DEL SUR","FIYI","FINLANDIA","ALAND","FRANCIA","GUAYANA FRANCESA","POLINESIA FRANCESA","TIERRAS AUSTRALES Y ANTÁRTICAS FRANCESAS","YIBUTI","GABON","GEORGIA","GAMBIA","PALESTINA","ALEMANIA","GHANA","GIBRALTAR","KIRIBATI","GRECIA","GROENLANDIA","GRANADA","GUADALUOE","GUAM","GUATEMALA","GUINEA","GUYANA","HAITI","ISLA HEARD Y MCDONALD","SANTA SEDE","HONDURAS","HONG KONG","HUNGRÍA","ISLANDIA","INDIA","INDONESIA","IRÁN","IRAQ","IRLANDA","ISRAEL","ITALIA","COSTA DE MARFIL","JAMAICA","JAPÓN","KAZAJISTÁN","JORDANIA","KENYA","COREA DEL NORTE","COREA DEL SUR","KUWAIT","KIRGUISTÁN","LAOS","LÍBANO","LESOTO","LETONIA","LIBERIA","LIBIA","LIECHTENSTEIN","LITUANIA","LUXEMBURGO","MACAO","MADAGASCAR","MALAUI","MALASIA","MALDIVAS","MALI","MALTA","MARTINICA","MAURITANIA","MAURICIO","MÉXICO","MÓNACO","MONGOLIA","MOLDAVIA","MONTENEGRO","MONTSERRAT","MARRUECOS","MOZAMBIQUE","OMÁN","NAMIBIA","NAURU","NEPAL","PAÍSES BAJOS","CURAZAO","ARUBA","SAN MARTÍN (parte holandesa)","BONAIRE, SAN EUSTAQUIO Y SABA","NUEVA CALEDONIA","VANUATU","NUEVA ZELANDA","NICARAGUA","NIGER","NIGERIA","NIUE","ISLA NORFOLK","NORUEGA","ISLAS MARIANAS DEL NORTE","ISLAS ULTRAMARINAS MENORES DE ESTADOS UNIDOS","MICRONESIA","ISLAS MARSHALL","PALAOS","PAQUISTAN","PANAMÁ","PAPUA NUEVA GUINEA","PARAGUAY","PERÚ","FILIPINAS","PITCAIRN","POLONIA","PORTUGAL","GUINEA-BISÁU","TIMOR ORIENTAL","PUERTO RICO","CATAR","REUNION","RUMANIA","RUSIA","RUANDA","SAN BARTOLOMÉ","SANTA HELENA, ASCENSIÓN Y TRISTÁN DE ACUÑA","SAN CRISTÓBAL Y NIEVES","ANGUILA","SANTA LUCIA","SAN MARTÍN (parte francesa)","SAN PEDRO Y MIQUELON","SAN VICENTE Y LAS GRANADINAS","SAN MARINO","SANTO TOME Y PRINCIPE","ARABIA SAUDITA","SENEGAL","SERBIA","SEYCHELLES","SIERRA LEONA","SINGAPUR","ESLOVAQUIA","VIETNAM","ESLOVENIA","SOMALIA","SUDÁFRICA","ZIMBABUE","ESPAÑA","SUDÁN DEL SUR","SUDÁN","SAHARA OCCIDENTAL","SURINAM","SVALBARD Y JAN MAYEN","SUAZILANDIA","SUECIA","SUIZA","SIRIA","TAYIKISTÁN","TAILANDIA","TOGO","TOKELAU","TONGA","TRINIDAD Y TOBAGO","EMIRATOS ÁRABES UNIDOS","TÚNEZ","TURQUÍA","TURKMENISTAN","ISLAS TURCAS Y CAICOS","TUVALU","UGANDA","UCRANIA","MACEDONIA","EGIPTO","REINO UNIDO","GUERNSEY","JERSEY","ISLA DE MAN","TANZANIA","ESTADOS UNIDOS","ISLAS VÍRGENES DE LOS ESTADOS UNIDOS","BURKINA FASO","URUGUAY","UZBEKISTAN","VENEZUELA","WALLIS Y FUTUNA","SAMOA","YEMEN","ZAMBIA"],"col":"8. ¿Cuál es su país de nacimiento?","sec":1},{"k":"q9","n":9,"t":"9. ¿Cuál es su nacionalidad?","tipo":"select_unico","ob":true,"op":["AFGANISTÁN","ALBANIA","ANTÁRTIDA","ARGELIA","SAMOA AMERICANA","ANDORRA","ANGOLA","ANTIGUA Y BARBUDA","AZERBAIYÁN","ARGENTINA","AUSTRALIA","AUSTRIA","BAHAMAS","BARÉIN","BANGLADÉS","ARMENIA","BARBADOS","BÉLGICA","BERMUDA","BUTÁN","BOLIVIA","BOSNIA-HERZEGOVINA","BOTSUANA","ISLA BOUVET","BRAZIL","BELICE","TERRITORIO BRITÁNICO DEL OCÉANO ÍNDICO","ISLAS SOLOMON","ISLAS VÍRGENES BRITÁNICAS","BRUNÉI","BULGARIA","MYANMAR (FORMER BURMA)","BURUNDI","BIELORRUSIA","CAMBOYA","CAMERÚN","CANADÁ","CABO VERDE","ISLAS CAIMÁN","REPÚBLICA CENTROAFRICANA","SRI LANKA","CHAD","CHILE","CHINA","TAIWAN","ISLA DE NAVIDAD","ISLAS COCOS","COLOMBIA","COMORAS","MAYOTTE","CONGO","REPÚBLICA DEMOCRÁTICA DEL CONGO","ISLAS COOK","COSTA RICA","CROACIA","CUBA","CHIPRE","REPÚBLICA CHECA","BENIN","DINAMARCA","DOMINICA","REPÚBLICA DOMINICANA","ECUADOR","EL SALVADOR","GUINEA ECUATORIAL","ETIOPIA","ERITREA","ESTONIA","ISLAS FEROE","ISLAS MALVINAS","ISLAS GEORGIAS DEL SUR Y SANDWICH DEL SUR","FIYI","FINLANDIA","ALAND","FRANCIA","GUAYANA FRANCESA","POLINESIA FRANCESA","TIERRAS AUSTRALES Y ANTÁRTICAS FRANCESAS","YIBUTI","GABON","GEORGIA","GAMBIA","PALESTINA","ALEMANIA","GHANA","GIBRALTAR","KIRIBATI","GRECIA","GROENLANDIA","GRANADA","GUADALUOE","GUAM","GUATEMALA","GUINEA","GUYANA","HAITI","ISLA HEARD Y MCDONALD","SANTA SEDE","HONDURAS","HONG KONG","HUNGRÍA","ISLANDIA","INDIA","INDONESIA","IRÁN","IRAQ","IRLANDA","ISRAEL","ITALIA","COSTA DE MARFIL","JAMAICA","JAPÓN","KAZAJISTÁN","JORDANIA","KENYA","COREA DEL NORTE","COREA DEL SUR","KUWAIT","KIRGUISTÁN","LAOS","LÍBANO","LESOTO","LETONIA","LIBERIA","LIBIA","LIECHTENSTEIN","LITUANIA","LUXEMBURGO","MACAO","MADAGASCAR","MALAUI","MALASIA","MALDIVAS","MALI","MALTA","MARTINICA","MAURITANIA","MAURICIO","MÉXICO","MÓNACO","MONGOLIA","MOLDAVIA","MONTENEGRO","MONTSERRAT","MARRUECOS","MOZAMBIQUE","OMÁN","NAMIBIA","NAURU","NEPAL","PAÍSES BAJOS","CURAZAO","ARUBA","SAN MARTÍN (parte holandesa)","BONAIRE, SAN EUSTAQUIO Y SABA","NUEVA CALEDONIA","VANUATU","NUEVA ZELANDA","NICARAGUA","NIGER","NIGERIA","NIUE","ISLA NORFOLK","NORUEGA","ISLAS MARIANAS DEL NORTE","ISLAS ULTRAMARINAS MENORES DE ESTADOS UNIDOS","MICRONESIA","ISLAS MARSHALL","PALAOS","PAQUISTAN","PANAMÁ","PAPUA NUEVA GUINEA","PARAGUAY","PERÚ","FILIPINAS","PITCAIRN","POLONIA","PORTUGAL","GUINEA-BISÁU","TIMOR ORIENTAL","PUERTO RICO","CATAR","REUNION","RUMANIA","RUSIA","RUANDA","SAN BARTOLOMÉ","SANTA HELENA, ASCENSIÓN Y TRISTÁN DE ACUÑA","SAN CRISTÓBAL Y NIEVES","ANGUILA","SANTA LUCIA","SAN MARTÍN (parte francesa)","SAN PEDRO Y MIQUELON","SAN VICENTE Y LAS GRANADINAS","SAN MARINO","SANTO TOME Y PRINCIPE","ARABIA SAUDITA","SENEGAL","SERBIA","SEYCHELLES","SIERRA LEONA","SINGAPUR","ESLOVAQUIA","VIETNAM","ESLOVENIA","SOMALIA","SUDÁFRICA","ZIMBABUE","ESPAÑA","SUDÁN DEL SUR","SUDÁN","SAHARA OCCIDENTAL","SURINAM","SVALBARD Y JAN MAYEN","SUAZILANDIA","SUECIA","SUIZA","SIRIA","TAYIKISTÁN","TAILANDIA","TOGO","TOKELAU","TONGA","TRINIDAD Y TOBAGO","EMIRATOS ÁRABES UNIDOS","TÚNEZ","TURQUÍA","TURKMENISTAN","ISLAS TURCAS Y CAICOS","TUVALU","UGANDA","UCRANIA","MACEDONIA","EGIPTO","REINO UNIDO","GUERNSEY","JERSEY","ISLA DE MAN","TANZANIA","ESTADOS UNIDOS","ISLAS VÍRGENES DE LOS ESTADOS UNIDOS","BURKINA FASO","URUGUAY","UZBEKISTAN","VENEZUELA","WALLIS Y FUTUNA","SAMOA","YEMEN","ZAMBIA"],"col":"Cual es su nacionalidad?","sec":1},{"k":"q10","n":10,"t":"10. De acuerdo con su Identidad de género, ¿Cómo se identifica usted?","tipo":"select_unico","ob":true,"op":["Masculino","Femenino","Transgénero","Otro","Cisgénero","No responde","No aplica (menores de 14 años)"],"col":"10. De acuerdo con su Identidad de género, ¿Cómo se identifica usted?","sec":2},{"k":"q11","n":11,"t":"11. De acuerdo con su orientación sexual. ¿Cómo se identifica usted?","tipo":"select_unico","ob":true,"op":["Heterosexual","Homosexual","Bisexual","Asexual","Pansexual","No responde","No aplica (menores de 14 años)"],"col":"11. De acuerdo con su orientación sexual. ¿Cómo se identifica usted?","sec":2},{"k":"q12","n":12,"t":"12. De acuerdo con sus costumbres y tradiciones. ¿Cómo se identifica usted?","tipo":"select_unico","ob":true,"op":["Indígena","Rrom - Gitana","Raizal","Palenquera","Negra","Afrocolombiana","Ninguno","No responde"],"col":"12.De acuerdo con sus costumbres y tradiciones. ¿Cómo se identifica usted?","sec":2},{"k":"q13","n":13,"t":"13. ¿Cuál es su departamento de su residencia?","tipo":"select_unico","ob":true,"op":["ANTIOQUIA","ATLÁNTICO","BOGOTÁ, D.C.","BOLÍVAR","BOYACÁ","CALDAS","CAQUETÁ","CAUCA","CESAR","CÓRDOBA","CUNDINAMARCA","CHOCÓ","HUILA","LA GUAJIRA","MAGDALENA","META","NARIÑO","NORTE DE SANTANDER","QUINDIO","RISARALDA","SANTANDER","SUCRE","TOLIMA","VALLE DEL CAUCA","ARAUCA","CASANARE","PUTUMAYO","ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA","AMAZONAS","GUAINÍA","GUAVIARE","VAUPÉS","VICHADA"],"col":"13. ¿Cuál es su departamento de su residencia?\n","sec":3},{"k":"q14","n":14,"t":"14. ¿Cuál es su municipio de su residencia?","tipo":"select_unico","ob":true,"op":["ABEJORRAL","ABRIAQUÍ","ALEJANDRÍA","AMAGÁ","AMALFI","ANDES","ANGELÓPOLIS","ANGOSTURA","ANORÍ","ANZÁ","APARTADÓ","ARBOLETES","ARGELIA","ARMENIA","BARBOSA","BELLO","BELMIRA","BETANIA","BETULIA","BRICEÑO","BURITICÁ","CÁCERES","CAICEDO","CALDAS","CAMPAMENTO","CAÑASGORDAS","CARACOLÍ","CARAMANTA","CAREPA","CAROLINA","CAUCASIA","CHIGORODÓ","CISNEROS","CIUDAD BOLÍVAR","COCORNÁ","CONCEPCIÓN","CONCORDIA","COPACABANA","DABEIBA","DONMATÍAS","EBÉJICO","EL BAGRE","EL CARMEN DE VIBORAL","EL SANTUARIO","ENTRERRÍOS","ENVIGADO","FREDONIA","FRONTINO","GIRALDO","GIRARDOTA","GÓMEZ PLATA","GRANADA","GUADALUPE","GUARNE","GUATAPÉ","HELICONIA","HISPANIA","ITAGÜÍ","ITUANGO","JARDÍN","JERICÓ","LA CEJA","LA ESTRELLA","LA PINTADA","LA UNIÓN","LIBORINA","MACEO","MARINILLA","MEDELLÍN","MONTEBELLO","MURINDÓ","MUTATÁ","NARIÑO","NECHÍ","NECOCLÍ","OLAYA","PEÑOL","PEQUE","PUEBLORRICO","PUERTO BERRÍO","PUERTO NARE","PUERTO TRIUNFO","REMEDIOS","RETIRO","RIONEGRO","SABANALARGA","SABANETA","SALGAR","SAN ANDRÉS DE CUERQUÍA","SAN CARLOS","SAN FRANCISCO","SAN JERÓNIMO","SAN JOSÉ DE LA MONTAÑA","SAN JUAN DE URABÁ","SAN LUIS","SAN PEDRO DE LOS MILAGROS","SAN PEDRO DE URABÁ","SAN RAFAEL","SAN ROQUE","SAN VICENTE FERRER","SANTA BÁRBARA","SANTA FÉ DE ANTIOQUIA","SANTA ROSA DE OSOS","SANTO DOMINGO","SEGOVIA","SONSÓN","SOPETRÁN","TÁMESIS","TARAZÁ","TARSO","TITIRIBÍ","TOLEDO","TURBO","URAMITA","URRAO","VALDIVIA","VALPARAÍSO","VEGACHÍ","VENECIA","VIGÍA DEL FUERTE","YALÍ","YARUMAL","YOLOMBÓ","YONDÓ","ZARAGOZA"],"col":"14. ¿Cuál es su municipio de su residencia?","sec":3},{"k":"q15","n":15,"t":"15. ¿Cuál es la zona de su residencia?","tipo":"select_unico","ob":true,"op":["Cabecera municipal","Centro poblado","Rural disperso"],"col":"15. ¿Cuál es la zona de su residencia?","sec":3},{"k":"q16","n":16,"t":"16. ¿Cuál es la dirección de su residencia?","tipo":"texto","ob":true,"op":[],"col":"16. ¿Cuál es la dirección de su residencia?","sec":3},{"k":"q17","n":17,"t":"17. ¿Cuál es el nombre de la localidad, barrio, vereda, caserío, comuna, corregimiento, inspección, de su residencia?","tipo":"texto","ob":true,"op":[],"col":"17. ¿Cuál es el nombre de la localidad, barrio, vereda, caserío, comuna, corregimiento, inspección, de su residencia?","sec":3},{"k":"q18","n":18,"t":"18. ¿Cuál es el estrato del lugar de su residencia?","tipo":"select_unico","ob":true,"op":["Estrato 1","Estrato 2","Estrato 3","Estrato 4","Estrato 5","Estrato 6"],"col":"18. ¿Cuál es el estrato del lugar de su residencia?","sec":3},{"k":"q19","n":19,"t":"19. ¿Cuál es el número de su contacto telefónico?","tipo":"texto","ob":true,"op":[],"col":"19. ¿Cuál es el número de su contacto telefónico?","sec":3},{"k":"q20","n":20,"t":"20. ¿Cuál es su correo electrónico?","tipo":"texto","ob":true,"op":[],"col":"20. ¿Cuál es su correo electrónico?","sec":3},{"k":"q21","n":21,"t":"21. ¿Cuál fue el último nivel educativo que completó?","tipo":"select_unico","ob":true,"op":["Ninguno","Educación inicial","Preescolar","Básica primaria","Básica secundaria","Media","Formación para el trabajo","Educación superior pregrado","Educación superior posgrado"],"col":"21. ¿Cuál fue el último nivel educativo que completó?","sec":4},{"k":"q22","n":22,"t":"22. ¿Sabe usted leer?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"22. ¿Sabe usted leer?","sec":4},{"k":"q23","n":23,"t":"23. ¿Sabe usted escribir?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"23. ¿Sabe usted escribir?","sec":4},{"k":"q24","n":24,"t":"24. ¿Actualmente asiste usted a alguna institución educativa?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"24. ¿Actualmente asiste usted a alguna institución educativa?","sec":4},{"k":"q25","n":25,"t":"25. ¿Le han realizado la encuesta Sistema identificación de Potenciales Beneficiarios del Programa Sociales - SISBEN?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"25. ¿Le han realizado la encuesta Sistema identificación de Potenciales Beneficiarios del Programa Sociales - SISBEN?","sec":5},{"k":"q26","n":26,"t":"26. ¿En cuál grupo y subgrupo se encuentra clasificado su hogar bajo metodología Sisbén IV?","tipo":"select_unico","ob":true,"op":["Pobreza extrema","Pobreza moderada","Vulnerabilidad","No vulnerabilidad"],"col":"26. ¿En cuál grupo y subgrupo se encuentra clasificado su hogar bajo metodología Sisbén IV?","sec":5},{"k":"q27","n":27,"t":"27. ¿Cuántas personas conforman su hogar, incluyéndose usted?","tipo":"numero","ob":true,"op":[],"col":"27. ¿Cuántas personas conforman su hogar, incluyéndose usted?","sec":5},{"k":"q28","n":28,"t":"28. ¿Es usted el jefe del hogar?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"28. ¿Es usted el jefe del hogar?","sec":5},{"k":"q29","n":29,"t":"29. ¿Cuál es el parentesco que usted presenta en su hogar?","tipo":"select_unico","ob":true,"op":["Padre o Madre","Hijo (a)","Abuelo(a)","Hermano (a)","Esposo(a) / o compañero(a)","Otros familiares","No existe parentesco"],"col":"29. ¿Cuál es el parentesco que usted presenta en su hogar? (EN CASO DE NO SER EL JEFE DEL HOGAR)","sec":5},{"k":"q30","n":30,"t":"30. ¿Es usted víctima del conflicto armado interno?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"30. ¿Es usted víctima del conflicto armado interno?","sec":6},{"k":"q31","n":31,"t":"31. ¿Se autorreconoce usted como una persona con discapacidad?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"31. ¿Se autorreconoce usted como una persona con discapacidad?","sec":6},{"k":"q35","n":35,"t":"35. ¿Ha asisitido usted a servicios de salud en el último año?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"35. ¿Ha asisitido usted a servicios de salud en el último año? (12 MESES)","sec":7},{"k":"q37","n":37,"t":"37. ¿Cuáles son las causas por las que usted no ha asistido a servicios de salud en el último año?","tipo":"checkbox","ob":true,"op":["Demoras en la asignación de citas médicas de apoyo diagnóstico y entrega de medicamentos.","No cuenta con tiempo para asistir a controles médicos","No cuenta con recursos económicos para el desplazamiento","El lugar donde lo atiende queda lejos de su domicilio","No se puede desplazar por dificultades de salud","Otra"],"col":"37. ¿Cuáles son las causas por las que usted no ha asistido a servicios de salud en el último año?","sec":7},{"k":"q38","n":38,"t":"38. ¿Ha recibido formación, capacitación o entrenamiento para ejercer actividades de cuidado o asistencia personal?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"38. ¿Ha recibido formación, capacitación o entrenamiento para ejercer actividades de cuidado o asistencia personal?","sec":8},{"k":"q39","n":39,"t":"39. ¿En qué actividades de cuidado o asistencia personal ha recibido formación , capacitación o entrenamiento?","tipo":"checkbox","ob":true,"op":["Apoyo en actividades para el vestuario de la persona que requiere cuidado o apoyo.","Apoyo en actividades para la alimentación de la persona que requiere cuidado o apoyo.","Apoyo en actividades para la movilidad funcional de la persona que requiere cuidado o apoyo.","Apoyo en actividades para el cuidado de las ayudas técnicas personales, cualificación / uso de ayudas técnicas para de la persona que requiere cuidado o apoyo.","Apoyo en actividades para la higiene personal, del inodoro y aseo. Baño / ducha para de la persona que requiere cuidado o apoyo.","Apoyo en actividades para la higiene y limpieza de los espacios que habita la persona que requiere cuidado o apoyo","Actividades de respiro para cuidadores ¿Cómo disminuir el trabajo de cuidado que realiza la persona cuidadora?","Consideraciones especiales en el cuidado de personas mayores con discapacidad (aspectos éticos en el cuidado a la persona mayor, autonomía y dignidad)","Consideraciones especiales en el cuidado de las personas con discapacidad (aspectos éticos en el cuidado a la persona con discapacidad, autonomía y dignidad)","Prevención de caídas, cuidados de la piel, adherencia al tratamiento, importancia de la actividad física en el persona mayor con discapacidad, salud oral.","Servicios de cuidados paliativos básicos.","Suministro de medicamentos","Principios básicos de evaluación y manejo del dolor.","Principios básicos de evaluación y manejo de otros síntomas físicos comunes (disnea, náuseas, falta de apetito y trastornos del estado de ánimo).","Apoyo psicosocial y espiritual dentro de la práctica de los cuidados.","Técnicas de primeros auxilios","Uso tiempo libre","Ninguno de las anteriores","Otros"],"col":"39. ¿En qué actividades de cuidado o asistencia personal ha recibido formación , capacitación o entrenamiento?","sec":8},{"k":"q40","n":40,"t":"40. ¿Es usted o su hogar beneficiarios de programas o proyectos sociales?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"40. ¿Es usted o su hogar beneficiarios de programas o proyectos sociales?","sec":9},{"k":"q41","n":41,"t":"41. ¿En cuál de los programas o proyecto sociales es usted o su hogar beneficiario ?","tipo":"checkbox","ob":true,"op":["Renta ciudadana","Colombia mayor","Compensación de IVA","Plan de alimentación escolar","Renta joven","Devolución del IVA","Otro"],"col":"41. ¿En cuál de los programas o proyecto sociales es usted o su hogar beneficiario ?","sec":9},{"k":"q42","n":42,"t":"42. ¿Cuál es la forma de tenencia de vivienda de su hogar ?","tipo":"select_unico","ob":true,"op":["En arriendo o subarriendo","Propia, la están pagando","Propia, totalmente pagada","Con permiso del propietario","Posesión sin título, ocupante de hecho"],"col":"42. ¿Cuál es la forma de tenencia de vivienda de su hogar ?","sec":10},{"k":"q43","n":43,"t":"43. ¿En qué tipo de vivienda usted reside?","tipo":"select_unico","ob":true,"op":["Casa","Apartamento","Cuarto","Vivienda tradicional indígena","Pagadiario","Calle como lugar de habitación","Otro tipo de vivienda"],"col":"43. ¿En qué tipo de vivienda usted reside?","sec":10},{"k":"q44","n":44,"t":"44. ¿Cuáles servicios públicos tiene su vivienda?","tipo":"checkbox","ob":true,"op":["Energía eléctrica","Alcantarillado","Gas natural domiciliario","Recolección de basuras","Acueducto","Internet","Ninguno"],"col":"44. ¿Cuáles servicios públicos tiene su vivienda?","sec":10},{"k":"q45","n":45,"t":"45. ¿Cúal es su parentesco con la persona que requiere cuidado o asistencia personal?","tipo":"select_unico","ob":true,"op":["Padre o Madre","Hijo (a)","Abuelo(a)","Hermano (a)","Esposo(a) / o compañero(a)","Otros familiares","No existe parentesco"],"col":"45. ¿Cúal es su parentesco con la persona que requiere cuidado o asistencia personal?","sec":11},{"k":"q46","n":46,"t":"46. Si usted no tiene ningún parentesco: ¿Cuál es su relación con la persona que cuida?","tipo":"select_unico","ob":true,"op":["Amigo (a)","Vecino (a)","Personal contratado para labores de cuidado o asistencia personal","Otro"],"col":"46. Si usted no tiene ningún parentesco: ¿Cuál es su relación con la persona que cuida?","sec":11},{"k":"q48","n":48,"t":"48. ¿Qué tipo de cuidado o asistencia personal requiere la persona con discapacidad ?","tipo":"checkbox","ob":true,"op":["Apoyo en actividades para el vestuario","Apoyo en actividades para la alimentación que incluye la compra y adquisición de los alimentos","Apoyo en actividades para la movilidad funcional (incluye movilidad en transporte público)","Apoyo en actividades para el cuidado de las ayudas técnicas personales, entrenamiento / uso de ayudas técnicas","Apoyo en actividades para la higiene personal y aseo; baño / ducha.","Apoyo en actividades para el mantenimiento e higiene de los espacios que habita la persona con discapacidad","Apoyo en actividades de estudio.","Apoyo en actividades de trabajo.","Apoyo en actividades financieras o bancarias","Prevención de caídas y cuidados de la piel","Apoyo en la adherencia al tratamiento médico y farmacológico","Acompañamiento a la asistencia de citas médicas, odontológicas y terapéuticas","Apoyo psicosocial y espiritual dentro de la práctica de los cuidados.","Uso del tiempo libre","Apoyo en trámites de salud: gestión de citas médicas y terapéuticas, autorización de órdenes médicas, reclamar o comprar medicamentos.","Apoyo en el cuidado de la salud sexual y reproductiva.","Apoyo en actividades para la comunicación","Otra"],"col":"48. ¿Qué tipo de cuidado o asistencia personal requiere la persona con discapacidad ?","sec":11},{"k":"q49","n":49,"t":"49. ¿Cuántas horas diarias dedica al cuidado o asistencia de la persona con discapacidad ?","tipo":"select_unico","ob":true,"op":["Entre 1 y 2 horas","Entre 2 y 4 horas","Entre 4 y 6 horas","Más de 6 horas"],"col":"49. ¿Cuántas horas diarias dedica al cuidado o asistencia de la persona con discapacidad ?","sec":11},{"k":"q50","n":50,"t":"50. ¿Cuánto tiempo lleva desempeñando la tarea de cuidado o asistencia personal de la persona con discapacidad?","tipo":"select_unico","ob":true,"op":["Menos de 1 año","Entre 1 y 2 años","Entre 2 y 3 años","Entre 3 y 4 años","Entre 5 y 10 años","Más de 10 años"],"col":"50. ¿Cuánto tiempo lleva desempeñando la tarea de cuidado o asistencia personal de la persona con discapacidad?","sec":11},{"k":"q51","n":51,"t":"51. ¿Comparte su labor de cuidado o asistencia personal con otra persona?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"51. ¿Comparte su labor de cuidado o asistencia personal con otra persona?","sec":11},{"k":"q52","n":52,"t":"52. ¿Cuál es el número de personas con las que comparte la labor de cuidado o asistencia personal de la persona con discapacidad?","tipo":"select_unico","ob":true,"op":["Una","Dos","Tres","Más de tres"],"col":"52. ¿Cuál es el número de personas con las que comparte la labor de cuidado o asistencia personal de la persona con discapacidad?","sec":11},{"k":"q53","n":53,"t":"53. ¿Cuál es el lugar donde realiza las labores o actividades de cuidado o asistencia personal?","tipo":"checkbox","ob":true,"op":["En su hogar","En el hogar de la persona que cuida o asiste","En la institución de estudio de la persona que cuida o asiste","En el lugar de trabajo de la persona que cuida o asiste","En una institución pública","En una institución privada","Otra"],"col":"53. ¿Cuál es el lugar donde realiza las labores o actividades de cuidado o asistencia personal?","sec":11},{"k":"q54","n":54,"t":"54. ¿Presenta barreras en el lugar donde realiza las labores o actividades de cuidado o asistencia personal?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"54. ¿Presenta barreras en el lugar donde realiza las labores o actividades de cuidado o asistencia personal?","sec":11},{"k":"q55","n":55,"t":"55. ¿Qué barreras presenta el lugar donde usted realiza las labores o actividades de cuidado o asistencia personal de la persona con discapacidad?","tipo":"checkbox","ob":true,"op":["Presencia de escaleras / falta de rampa","Desniveles en pisos","Puertas estrechas","Pasillos angostos","Falta de señalización visual o sonora","Iluminación inadecuada","Falta de baños / baños no adecuados para el cuidado de personas con discapacidad","Ausencia de barras de apoyo para los desplazamientos","Otra"],"col":"55. ¿Qué barreras presenta el lugar donde usted realiza las labores o actividades de cuidado o asistencia personal de la persona con discapacidad?","sec":11},{"k":"q56","n":56,"t":"56. ¿Ha efectuado adecuaciones del lugar donde realiza las labores o actividades de cuidado o asistencia personal de la persona con discapacidad?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"56. ¿Ha efectuado adecuaciones del lugar donde realiza las labores o actividades de cuidado o asistencia personal de la persona con discapacidad?","sec":11},{"k":"q57","n":57,"t":"57. ¿Qué clase de adecuaciones ha efectuado en el lugar donde realiza las labores o actividades de cuidado o asistencia personal de la persona con discapacidad?","tipo":"checkbox","ob":true,"op":["Accesibilidad al inmueble y a sus zonas comunes (ampliación de espacios, eliminación de desniveles, construcción de rampas)","Adaptaciones en la vivienda para facilitar desplazamientos y traslados.","Adaptaciones para facilitar comunicación","Adaptaciones para prevención de accidentes o autolesiones.","Adaptaciones en la seguridad de la vivienda (evitar huida de la persona que requiere cuidado o asistencia)"],"col":"57. ¿Qué clase de adecuaciones ha efectuado en el lugar donde realiza las labores o actividades de cuidado o asistencia personal de la persona con discapacidad?","sec":11},{"k":"q58","n":58,"t":"58. ¿De dónde provino los recursos para las adecuaciones realizadas en en el lugar donde realiza las labores o actividades de cuidado o asistencia personal?","tipo":"checkbox","ob":true,"op":["Subsidios del estado","Recursos propios de la familia","Recursos propios del cuidador o asistente personal","Donaciones de entidades privadas","Otros"],"col":"58. ¿De dónde provino los recursos para las adecuaciones realizadas en en el lugar donde realiza las labores o actividades de cuidado o asistencia personal?","sec":11},{"k":"q59","n":59,"t":"59. ¿Pertenece usted a algún grupo comunitario o agremiación que realiza labores de cuidado o asistencia personal?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"59. ¿Pertenece usted a algún grupo comunitario o agremiación que realiza labores de cuidado o asistencia personal?","sec":11},{"k":"q60","n":60,"t":"60. ¿Cuenta usted con otras redes de apoyo para el cuidado o asistencia de la persona con discapacidad?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"60. ¿Cuenta usted con otras redes de apoyo para el cuidado o asistencia de la persona con discapacidad?","sec":11},{"k":"q61","n":61,"t":"61. ¿Cuáles son las otras redes de apoyo con las que usted cuenta para el cuidado o asistencia personal?","tipo":"checkbox","ob":true,"op":["De familiares","De comunidades o grupos religiosos","De redes comunitarias o sociales","Instituciones","De vecinos y amigos","Otros"],"col":"61. ¿Cuáles son las otras redes de apoyo con las que usted cuenta para el cuidado o asistencia personal?","sec":11},{"k":"q62","n":62,"t":"62. ¿Considera usted si hay efectos positivos de la labor de cuidado o asistencia personal que realiza?","tipo":"select_unico","ob":true,"op":["SI","NO"],"col":"62. ¿Considera usted si hay efectos positivos de la labor de cuidado o asistencia personal que realiza?","sec":12},{"k":"q63","n":63,"t":"63. ¿Cuáles son los efectos positivos de la labor de cuidado o asistencia personal que usted realiza?","tipo":"checkbox","ob":true,"op":["Satisfacción por ayudar a otro","Beneficios en la salud (emocionales y físicos)","Beneficios en la economía","Beneficios en las relaciones sociales","Otros"],"col":"63. ¿Cuáles son los efectos positivos de la labor de cuidado o asistencia personal que usted realiza?","sec":12},{"k":"q64","n":64,"t":"64. ¿Considera usted que hay consecuencias negativas de la labor que realiza de cuidado o asistencia personal?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"64. ¿Considera usted que hay consecuencias negativas de la labor que realiza de cuidado o asistencia personal?","sec":12},{"k":"q65","n":65,"t":"65. ¿Cuáles son las consecuencias negativas de la labor de cuidado o asistencia personal que usted realiza?","tipo":"checkbox","ob":true,"op":["Sobrecarga en tareas domésticas","Dificultades para el desarrollo de su propio proyecto de vida","Aislamiento","Problemas económicos","Abandono del trabajo, reducción de las horas de trabajo pagado","Sentimientos o sensaciones de no poder afrontar los retos que se presentan en la vida diaria","Trastornos del estado de ánimo, estrés, frustración, alteraciones del sueño, depresión","Cansancio físico, deterioro de la salud","Pérdida de autonomía, reducción de la participación social","Falta de tiempo para el autocuidado","Otros"],"col":"65. ¿Cuáles son las consecuencias negativas de la labor de cuidado o asistencia personal que usted realiza?","sec":12},{"k":"q66","n":66,"t":"66. ¿Cuántas horas al día usted dedica a actividades de autocuidado, recreación, hobbies, ocio y tiempo libre?","tipo":"select_unico","ob":true,"op":["Menos una hora diaria","De una a dos horas diarias","Más de dos horas diarias"],"col":"66. ¿Cuántas horas al día usted dedica a actividades de autocuidado, recreación, hobbies, ocio y tiempo libre?","sec":12},{"k":"q67","n":67,"t":"67. ¿Se encuentra usted trabajando actualmente o desarrollando alguna actividad diferente a la labor de cuidado o asistencia personal que le genere ingresos económicos?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"67. ¿Se encuentra usted trabajando actualmente o desarrollando alguna actividad diferente a la labor de cuidado o asistencia personal que le genere ingresos económicos?","sec":13},{"k":"q68","n":68,"t":"68. ¿Cuántas horas diarias dedica a esa actividad?","tipo":"select_unico","ob":true,"op":["Entre 1 y 2 horas","Entre 2 y 4 horas","Entre 4 y 6 horas","Más de 6 horas"],"col":"68. ¿Cuántas horas diarias dedica a esa actividad?","sec":13},{"k":"q69","n":69,"t":"69. ¿Qué rango de salario mínimo legal mensual vigente - SMLMV, se le ha asignado en la actividad diferente a la labor de cuidado o asistencia personal?","tipo":"select_unico","ob":true,"op":["Sin ingreso","Menos de 1","De 1 a 2","Más de 2 y menos de 4","4 o más","No informa"],"col":"69. ¿Qué rango de salario mínimo legal mensual vigente - SMLMV, se le ha asignado en la actividad diferente a la labor de cuidado o asistencia personal?","sec":13},{"k":"q70","n":70,"t":"70. ¿Recibe usted alguna remuneración por la labor de cuidado o asistencia personal de la persona con discapacidad?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"70. ¿Recibe usted alguna remuneración por la labor de cuidado o asistencia personal de la persona con discapacidad?","sec":13},{"k":"q71","n":71,"t":"71. ¿Cuál es el rango de salario mínimo legal mensual vigente - SMLMV que se le ha asignado en su labor de cuidado o asistencia personal de la persona con discapacidad?","tipo":"select_unico","ob":true,"op":["Menos de 1","De 1 a 2","Más de 2 y menos de 4","4 o más","No informa"],"col":"71. ¿Cuál es el rango de salario mínimo legal mensual vigente - SMLMV que se le ha asignado en su labor de cuidado o asistencia personal de la persona con discapacidad?","sec":13},{"k":"q72","n":72,"t":"72. ¿Por quién ha sido reconocido el salario o remuneración que se le ha asignado en su labor de cuidado o asistencia personal ?","tipo":"checkbox","ob":true,"op":["Familia de la persona que requiere cuidado o apoyo","Por entidades sin ánimo de lucro","Por Institución Pública","Por Institución Privada","Otra"],"col":"72. ¿Por quién ha sido reconocido el salario o remuneración que se le ha asignado en su labor de cuidado o asistencia personal ?","sec":13},{"k":"q73","n":73,"t":"73. ¿Está usted cotizando a un fondo de pensiones?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"73. ¿Está usted cotizando a un fondo de pensiones?","sec":13},{"k":"q74","n":74,"t":"74. ¿Está usted cotizando a un fondo de cesantías?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"74. ¿Está usted cotizando a un fondo de cesantías?","sec":13},{"k":"q75","n":75,"t":"75. ¿Está usted afiliado a riesgos laborales?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"75. ¿Está usted afiliado a riesgos laborales?","sec":13},{"k":"q76","n":76,"t":"76. ¿Cuenta usted con un emprendimiento o la posibilidad de generar ingresos desde casa, alternando la labor de cuidado o asistencia personal de la persona con discapacidad?","tipo":"radio","ob":true,"op":["Sí","No"],"col":"76. ¿Cuenta usted con un emprendimiento o la posibilidad de generar ingresos desde casa, alternando la labor de cuidado o asistencia personal de la persona con discapacidad?","sec":13},{"k":"q77","n":77,"t":"77. ¿Qué tipo de emprendimiento?","tipo":"select_unico","ob":true,"op":["Emprendimiento de alto impacto","Emprendimiento social","Emprendimiento de personas en condición de vulnerabilidad","Intraemprendimientos o emprendimientos corporativos","Emprendimientos de alto nivel tecnológico","Emprendimientos culturales","Emprendimientos verdes","Emprendimientos solidarios","Emprendimientos de beneficios e interés colectivo","Emprendimiento o empresa mujer"],"col":"77. ¿Qué tipo de emprendimiento?","sec":13}],"sec":{"1":"DATOS DE LA PERSONA CUIDADORA O ASISTENTE PERSONAL OK","2":"DATOS DE AUTORECONOCIMIENTO DE LA PERSONA CUIDADORA O ASISTENTE PERSONAL OK","3":"UBICACIÓN GEOGRÁFICA DE LA PERSONA CUIDADORA O ASISTENTE PERSONAL OK","4":"NIVEL DE EDUCACIÓN DEL CUIDADOR O ASISTENTE PERSONAL OK","5":"ADSCRIPCIÓN AL SISBEN DEL HOGAR DE LA PERSONA CUIDADORA O ASISTENTE PERSONAL OK","6":"CARACTERÍSTICAS POBLACIONALES DE LA PERSONA CUIDADORA O ASISTENTE PERSONAL OK","7":"SERVICIOS DE SALUD Y ACCESO DE LA PERSONA CUIDADORA O ASISTENTE PERSONAL","8":"FORMACIÓN ESPECÍFICA EN ACTIVIDADES DE CUIDADO POR PARTE DE LA PERSONA CUIDADORA O ASISTENTE PERSONAL OK","9":"BENEFICIOS SOCIALES CON LOS QUE CUENTA LA PERSONA CUIDADORA O ASISTENTE PERSONAL OK","10":"CARACTERÍSTICAS DE LA VIVIENDA DEL HOGAR DE LA PERSONA CUIDADORA O ASISTENTE PERSONAL OK","11":"INFORMACIÓN SOBRE LA DINÁMICA DEL CUIDADO","12":"FACTORES PERSONALES Y DEL ENTORNO RELACIONADOS CON EL ROL DE CUIDADOR O ASISTENTE PERSONAL OK","13":"RECONOCIMIENTO DE LA ACTIVIDAD DE CUIDADO O ASISTENCIA PERSONAL OK"},"cond":{"26":[25,"Sí"],"29":[28,"No"],"37":[35,"No"],"39":[38,"Sí"],"41":[40,"Sí"],"46":[45,"No existe parentesco"],"52":[51,"Sí"],"55":[54,"Sí"],"57":[56,"Sí"],"58":[56,"Sí"],"61":[60,"Sí"],"63":[62,"SI"],"65":[64,"Sí"],"68":[67,"Sí"],"69":[67,"Sí"],"71":[70,"Sí"],"72":[70,"Sí"],"77":[76,"Sí"]}};
@@ -465,9 +497,11 @@ function renderSlotCard(sl,f,stepLabel){
       h+=`<button type="button" class="alt-action" data-a="pick" data-slot="${sl.id}" data-cam="0">📁 ¿No lo tiene a la mano? Subir archivo</button>`;
     }
   }else{
+    const sz=f.sizeBytes?formatMB(f.sizeBytes):'';
     h+=`<div class="prev">`;
     if(f.mime.startsWith('image/'))h+=`<img src="${f.dataUrl}" alt="${esc(sl.label)}">`;
     else h+=`<div class="pdf-box">📑 Archivo guardado: ${esc(f.name)}</div>`;
+    if(sz)h+=`<p class="fsize">Tamaño listo para enviar: ${sz}</p>`;
     h+=`<button type="button" class="del-btn" data-a="deldoc" data-slot="${sl.id}">🔄 Cambiar esta foto o archivo</button></div>`;
   }
   h+=`</div>`;
@@ -583,11 +617,114 @@ function docSummaryText(d){
   return parts.join(' · ');
 }
 
+function formatMB(bytes){
+  if(!bytes||bytes<=0)return '';
+  return bytes<1024*1024?Math.round(bytes/1024)+' KB':(bytes/(1024*1024)).toFixed(2)+' MB';
+}
+function isInAppBrowser(){
+  return /WhatsApp|FBAN|FBAV|Instagram|Line\/|MicroMessenger|;\s*wv\)/i.test(navigator.userAgent||'');
+}
+function isPdfFile(file){
+  return !!(file&&(file.type==='application/pdf'||/\.pdf$/i.test(file.name||'')));
+}
+function jobDisplayName(job){
+  const f=(job&&job.fila)||{};
+  return f['Nombre completo de la persona cuidadora']||f['Nombre completo de la persona con discapacidad']||'Registro sin nombre';
+}
+function jobPendingDocs(job){
+  return (job&&Array.isArray(job.docs)?job.docs:[]).filter(d=>!d.uploaded);
+}
+function jobStatusText(job){
+  const rem=jobPendingDocs(job).length;
+  if(job.rowSaved&&rem>0)return `Respuestas enviadas · faltan ${rem} documento(s)`;
+  if(job.rowSaved&&rem===0)return 'Respuestas enviadas · finalizando';
+  return rem>0?`Sin enviar (${rem} documento(s))`:'Sin enviar (solo respuestas)';
+}
+
+let sendState={pct:0,label:'Preparando envío…',sublabel:'',retryText:'',steps:[]};
+let activeFailedJob=null, activeFailedSavedLocally=true;
+let cachedProtocol=null;
+let flushing=false, pendLock=Promise.resolve();
+let autoRetryTimer=null, autoRetryCount=0;
+const AUTO_RETRY_MAX=4, AUTO_RETRY_MS=25000;
+
+function stopAutoRetry(){
+  if(autoRetryTimer){clearTimeout(autoRetryTimer);autoRetryTimer=null;}
+}
+function scheduleAutoRetry(){
+  stopAutoRetry();
+  if(cur!=='queued'||!activeFailedJob||D.cfg.url.startsWith('PEGA'))return;
+  if(autoRetryCount>=AUTO_RETRY_MAX||!navigator.onLine)return;
+  autoRetryTimer=setTimeout(async()=>{
+    autoRetryTimer=null;
+    if(cur!=='queued'||sending||!activeFailedJob||!navigator.onLine)return;
+    autoRetryCount++;
+    await runJobInteractive(activeFailedJob);
+  },AUTO_RETRY_MS);
+}
+
+function go(k){
+  if(k!=='queued')stopAutoRetry();
+  if(document.activeElement)document.activeElement.blur();
+  cur=k;
+  render();
+  scrollTo(0,0);
+}
+
+function updateProgressUI(){
+  if(cur!=='sending')return;
+  const bar=$('#progBarFill'),pct=$('#progPct'),lbl=$('#progLbl'),sub=$('#progSub'),rty=$('#progRetry'),list=$('#progList');
+  if(!bar){render();return;}
+  bar.style.width=Math.max(4,Math.min(100,sendState.pct||0))+'%';
+  if(pct)pct.textContent=Math.round(sendState.pct||0)+'%';
+  if(lbl)lbl.textContent=sendState.label||'Enviando…';
+  if(sub)sub.textContent=sendState.sublabel||'';
+  if(rty){rty.textContent=sendState.retryText||'';rty.style.display=sendState.retryText?'block':'none';}
+  if(list){
+    const icons={ok:'✅',run:'⏳',err:'⚠️',wait:'○'};
+    list.innerHTML=(sendState.steps||[]).map(st=>`<li class="prog-item ${st.status}"><span>${icons[st.status]||'○'}</span><span>${esc(st.label)}</span></li>`).join('');
+  }
+}
+
+function renderSendingHtml(){
+  const icons={ok:'✅',run:'⏳',err:'⚠️',wait:'○'};
+  return `<div class="center"><p class="step">📤</p><h1 class="big">Enviando su registro…</h1><p class="warn">⚠️ No cierre esta ventana ni bloquee el celular hasta ver el chulo verde.</p><div class="prog-box"><div class="prog-meta"><span id="progLbl">${esc(sendState.label)}</span><span id="progPct">${Math.round(sendState.pct||0)}%</span></div><div class="prog-bar"><i id="progBarFill" style="width:${Math.max(4,Math.min(100,sendState.pct||0))}%"></i></div><p id="progSub" class="hint" style="margin:4px 0 0;font-size:1rem">${esc(sendState.sublabel||'')}</p><p id="progRetry" class="warn" style="margin:10px 0 0;font-size:1rem;display:${sendState.retryText?'block':'none'}">${esc(sendState.retryText||'')}</p><ul id="progList" class="prog-list">${(sendState.steps||[]).map(st=>`<li class="prog-item ${st.status}"><span>${icons[st.status]||'○'}</span><span>${esc(st.label)}</span></li>`).join('')}</ul></div></div>`;
+}
+
+function renderQueuedHtml(){
+  const job=activeFailedJob||pendList[pendList.length-1]||null;
+  const rem=job?jobPendingDocs(job).length:0;
+  const rowOk=!!(job&&job.rowSaved);
+  const title=rowOk?`Sus respuestas SÍ se enviaron, pero faltaron ${rem} documento(s)`:'El registro TODAVÍA NO se ha enviado';
+  const errMsg=(job&&job.lastError)||'No se pudo completar el envío. Revise su conexión e intente de nuevo.';
+  const detail=job&&job.lastErrorDetail?job.lastErrorDetail:'Sin detalle técnico adicional';
+  const isDemo=D.cfg.url.startsWith('PEGA');
+  let autoHint='';
+  if(!isDemo&&autoRetryCount<AUTO_RETRY_MAX&&navigator.onLine){
+    autoHint=`<p class="hint" style="margin:4px 0">El sistema reintentará automáticamente en unos segundos (intento automático ${autoRetryCount+1} de ${AUTO_RETRY_MAX}). No cierre esta ventana.</p>`;
+  }else if(!isDemo&&!navigator.onLine){
+    autoHint='<p class="hint" style="margin:4px 0">Ahora mismo no hay conexión a internet. Cuando vuelva la señal, toque “Reintentar envío ahora”.</p>';
+  }
+  const storageWarn=!activeFailedSavedLocally?'<div class="err-box crit"><p>⚠️ Atención: este navegador no dejó guardar el registro en el dispositivo (almacenamiento lleno o modo privado).</p><p>NO cierre esta página sin antes reintentar o descargar el respaldo.</p></div>':'';
+  return `<div class="center"><p class="step">${rowOk?'🟠':'📥'}</p><h1 class="big">${esc(title)}</h1>${storageWarn}<div class="err-box"><p>¿Qué pasó?</p><p>${esc(errMsg)}</p></div>${autoHint}<div class="btn-row-stack"><button type="button" class="btn next" data-a="retry_now">🔄 Reintentar envío ahora</button><button type="button" class="btn-sec" data-a="dl_backup">💾 Descargar respaldo (.json)</button><button type="button" class="btn-sec" data-a="copy_backup">📋 Copiar respuestas para WhatsApp</button></div><details style="max-width:620px"><summary>Ver detalle técnico (para soporte)</summary><pre class="tech-pre">${esc(detail)}</pre></details><button type="button" class="btn-link" data-a="reset_confirm">Nuevo registro</button></div>`;
+}
+
+function renderWelcomePendHtml(){
+  if(!pendList.length)return '';
+  const items=pendList.map(j=>{
+    const dt=j.createdAt?new Date(j.createdAt).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'}):'';
+    const errShort=j.lastError?` · ${j.lastError}`:'';
+    return `<div class="pend-item"><b>${esc(jobDisplayName(j))}</b><small>${esc(jobStatusText(j))}${dt?' · '+esc(dt):''}${esc(errShort)}</small><div class="pend-actions"><button type="button" class="btn-sm" data-a="dl_pend" data-id="${esc(j.id)}">💾 Respaldo</button><button type="button" class="btn-danger" data-a="del_pend" data-id="${esc(j.id)}">🗑️ Descartar</button></div></div>`;
+  }).join('');
+  return `<div class="pend-card"><h2>⏳ Hay ${pendList.length} registro(s) pendiente(s) de enviar</h2><p style="margin:0 0 12px;font-size:1.05rem;color:#fff">Toque el botón amarillo para enviarlos ahora con internet:</p><button type="button" class="btn-warn" style="width:100%" data-a="flush_now">📤 Enviar pendiente(s) ahora</button>${items}</div>`;
+}
+
 function render(){
   const s=seq(),i=s.indexOf(cur),pct=Math.max(0,Math.round(i/(s.length-1)*100));let m='',foot_='';
   const hd=`<header><div class="bar" role="progressbar" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div><button class="pill" data-a="zoom">Letra A+</button></header>`;
   if(cur==='welcome'){
-    m=`<div class="center"><p class="step">🤝</p><h1 class="big">Registro de cuidadores</h1><p class="hint">Le haremos unas preguntas sencillas y le ayudaremos con sus documentos.<br>No hay afán, tómese su tiempo.</p><button class="btn next" data-a="next" style="margin:20px 0 0">¡Empezar!</button>${hasDraft?'<button class="btn back" data-a="resume" style="margin-top:6px">Continuar donde quedé</button>':''}${pendList.length?`<p class="warn">Hay ${pendList.length} registro(s) guardado(s) esperando internet.</p>`:''}</div>`;
+    const wv=isInAppBrowser()?'<div class="webview-tip"><b>💡 Consejo:</b> si abrió este enlace desde WhatsApp, Facebook o Instagram, toque los tres puntos (⋮) y elija <b>“Abrir en Chrome”</b> o Safari para que las fotos y el envío funcionen mejor.</div>':'';
+    m=`<div class="center">${wv}<p class="step">🤝</p><h1 class="big">Registro de cuidadores</h1><p class="hint">Le haremos unas preguntas sencillas y le ayudaremos con sus documentos.<br>No hay afán, tómese su tiempo.</p><button class="btn next" data-a="next" style="margin:20px 0 0">¡Empezar!</button>${hasDraft?'<button class="btn back" data-a="resume" style="margin-top:6px">Continuar donde quedé</button>':''}${renderWelcomePendHtml()}</div>`;
   }
   else if(cur==='route'){
     m=`<div><h1 class="q">¿Cómo va a entregar los documentos?</h1><p class="hint">Toque la opción que prefiera. Más adelante puede cambiarla.</p><div class="opts col">${ROUTES.map(r=>`<button type="button" class="route-card${route===r.id?' chosen':''}" data-a="route" data-r="${r.id}"><span class="r-num">${r.n}</span><span class="r-ico">${r.ico}</span><span class="r-txt"><span class="m-t">${r.t}</span><span class="m-s">${r.s}</span></span></button>`).join('')}</div><div style="margin-top:18px"><button class="btn back" data-a="back">← Atrás</button></div></div>`;
@@ -607,8 +744,14 @@ function render(){
     const nDocs=r==='auto'?0:r==='pdf'?1:5;
     m=`<div class="center"><p class="step">🎉</p><h1 class="big">¡Muy bien, terminamos!</h1><p class="hint">${r==='auto'?`Ya están listas sus ${qs.length} respuestas.`:`Ya están listos sus documentos y sus ${qs.length} respuestas.`}</p><details open><summary>${r==='auto'?'Documentos (ruta automática)':`Documentos guardados (${nDocs})`}</summary>${docsHtml}</details><details><summary>Ver respuestas (${qs.length})</summary>${qs.map(x=>`<p><b>${hl(esc(x.t))}</b><br>${esc(show(x))}</p>`).join('')}</details><div style="display:flex;gap:12px"><button class="btn back" data-a="back">← Atrás</button><button class="btn next" data-a="send" style="margin:0" ${sending?'disabled':''}>${sending?'Enviando…':'Enviar registro'}</button></div></div>`;
   }
-  else if(cur==='done'||cur==='queued'){
-    m=`<div class="center"><p class="step">${cur==='done'?'✅':'📥'}</p><h1 class="big">${cur==='done'?'¡Gracias! Registro enviado':'Guardado en el dispositivo'}</h1><p class="hint">${cur==='done'?'Ya puede entregar la tableta o cerrar esta ventana.':D.cfg.url.startsWith('PEGA')?'Falta configurar la URL de Google Apps Script (modo prueba).':'No hubo internet. Se enviará automáticamente cuando vuelva la conexión.'}</p><button class="btn next" data-a="reset" style="margin:20px 0 0">Nuevo registro</button></div>`;
+  else if(cur==='sending'){
+    m=renderSendingHtml();
+  }
+  else if(cur==='done'){
+    m=`<div class="center"><p class="step">✅</p><h1 class="big">¡Gracias! Registro enviado</h1><p class="hint">Sus respuestas y documentos llegaron correctamente.<br>Ya puede entregar la tableta o cerrar esta ventana.</p><button class="btn next" data-a="reset" style="margin:20px 0 0">Nuevo registro</button></div>`;
+  }
+  else if(cur==='queued'){
+    m=renderQueuedHtml();
   }
   else if(docBy[cur]){
     m=docView(docBy[cur]);
@@ -620,45 +763,81 @@ function render(){
   }
   $('#app').innerHTML=hd+`<main>${m}</main>`+foot_;
   foot();
-  saveDraft();
+  saveDraftMeta();
   const sr=$('#sr');if(sr)sr.oninput=()=>$('#opts').innerHTML=optsHtml(by[cur],sr.value);
   bindFileInputs();
 }
 
-function processFile(file,maxMB=6){
+function encodeCanvasJpeg(cv,quality){
+  const dataUrl=cv.toDataURL('image/jpeg',quality);
+  const b64=dataUrl.split(',')[1]||'';
+  return {dataUrl,b64Len:b64.length};
+}
+
+function loadImageFromFile(file){
   return new Promise((resolve,reject)=>{
-    if(file.type==='application/pdf'){
-      if(file.size>maxMB*1024*1024){alert('El PDF pesa más de '+maxMB+' MB. Por favor suba uno más liviano.');return reject();}
-      const r=new FileReader();
-      r.onload=()=>resolve({name:file.name,mime:'application/pdf',dataUrl:r.result});
-      r.onerror=reject;
-      r.readAsDataURL(file);
+    const canObj=typeof URL!=='undefined'&&typeof URL.createObjectURL==='function';
+    if(canObj){
+      const objUrl=URL.createObjectURL(file);
+      const img=new Image();
+      img.onload=()=>{try{URL.revokeObjectURL(objUrl);}catch(_){}resolve(img);};
+      img.onerror=()=>{try{URL.revokeObjectURL(objUrl);}catch(_){}reject(new Error('No se pudo leer la imagen.'));};
+      img.src=objUrl;
       return;
     }
     const r=new FileReader();
     r.onload=ev=>{
       const img=new Image();
-      img.onload=()=>{
-        const MAX=1400;
-        let w=img.width,h=img.height;
-        if(w>MAX||h>MAX){
-          if(w>h){h=Math.round(h*MAX/w);w=MAX;}
-          else{w=Math.round(w*MAX/h);h=MAX;}
-        }
-        const cv=document.createElement('canvas');
-        cv.width=w;cv.height=h;
-        const ctx=cv.getContext('2d');
-        ctx.fillStyle='#ffffff';
-        ctx.fillRect(0,0,w,h);
-        ctx.drawImage(img,0,0,w,h);
-        const dataUrl=cv.toDataURL('image/jpeg',0.78);
-        resolve({name:(file.name||'foto').replace(/\.[^.]+$/,'')+'.jpg',mime:'image/jpeg',dataUrl});
-      };
-      img.onerror=reject;
+      img.onload=()=>resolve(img);
+      img.onerror=()=>reject(new Error('No se pudo leer la imagen.'));
       img.src=ev.target.result;
     };
-    r.onerror=reject;
+    r.onerror=()=>reject(new Error('Error leyendo el archivo.'));
     r.readAsDataURL(file);
+  });
+}
+
+function processFile(file,maxMB=6){
+  if(isPdfFile(file)){
+    return new Promise((resolve,reject)=>{
+      if(file.size>maxMB*1024*1024){
+        const msg='El PDF pesa más de '+maxMB+' MB ('+formatMB(file.size)+'). Por favor suba uno más liviano.';
+        alert(msg);
+        return reject(new Error(msg));
+      }
+      const r=new FileReader();
+      r.onload=()=>resolve({name:file.name||'documento.pdf',mime:'application/pdf',dataUrl:r.result,sizeBytes:file.size});
+      r.onerror=()=>{const msg='No se pudo leer el archivo PDF. Intente elegirlo de nuevo.';alert(msg);reject(new Error(msg));};
+      r.readAsDataURL(file);
+    });
+  }
+  return loadImageFromFile(file).then(img=>{
+    const MAX=1280;
+    let w=img.width,h=img.height;
+    if(!w||!h)throw new Error('La imagen parece dañada o vacía.');
+    if(w>MAX||h>MAX){
+      if(w>h){h=Math.round(h*MAX/w);w=MAX;}
+      else{w=Math.round(w*MAX/h);h=MAX;}
+    }
+    const cv=document.createElement('canvas');
+    cv.width=w;cv.height=h;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,w,h);
+    ctx.drawImage(img,0,0,w,h);
+    let enc=encodeCanvasJpeg(cv,0.72);
+    if(enc.b64Len>600*1024){
+      enc=encodeCanvasJpeg(cv,0.58);
+    }
+    return {
+      name:(file.name||'foto').replace(/\.[^.]+$/,'')+'.jpg',
+      mime:'image/jpeg',
+      dataUrl:enc.dataUrl,
+      sizeBytes:Math.round(enc.b64Len*0.75)
+    };
+  }).catch(err=>{
+    alert((err&&err.message)||'No se pudo procesar la imagen. Tome otra foto o elija un archivo JPG/PNG.');
+    throw err;
   });
 }
 
@@ -667,11 +846,12 @@ function bindFileInputs(){
   const handler=async e=>{
     const f=e.target.files&&e.target.files[0];
     if(!f||!activeSlot||!docBy[cur])return;
-    if(activePdfOnly&&f.type!=='application/pdf'){alert('Por favor elija un archivo PDF.');e.target.value='';return;}
+    if(activePdfOnly&&!isPdfFile(f)){alert('Por favor elija un archivo PDF.');e.target.value='';return;}
     try{
       const processed=await processFile(f,activeMax);
       docFiles[cur]=docFiles[cur]||{};
       docFiles[cur][activeSlot]=processed;
+      await saveDraftDocs();
       render();
     }catch(err){console.error(err);}
     e.target.value='';
@@ -681,17 +861,117 @@ function bindFileInputs(){
   if(fIn)fIn.onchange=handler;
 }
 
-document.addEventListener('click',e=>{
+function buildBackupObject(job){
+  const f=(job&&job.fila)||{};
+  return {
+    id:job.id,
+    createdAt:job.createdAt||new Date().toISOString(),
+    ruta:job.ruta||'manual',
+    hoja:job.hoja||D.cfg.hoja,
+    rowSaved:!!job.rowSaved,
+    folderUrl:job.folderUrl||'',
+    resumen:{
+      pcdNombre:f['Nombre completo de la persona con discapacidad']||'',
+      pcdTipoDoc:f['Tipo de documento de identidad de la persona con discapacidad']||'',
+      pcdNumDoc:f['Numero de identificación de la persona con discapacidad']||'',
+      cuidNombre:f['Nombre completo de la persona cuidadora']||'',
+      cuidTipoDoc:f['Tipo de documento de identidad de la persona cuidadora']||'',
+      cuidNumDoc:f['Numero de Identificación de la persona cuidadora']||'',
+      fechaInicioCuidado:f['Desde que fecha realizas las actividades de cuidado?']||''
+    },
+    fila:f,
+    docs:(job.docs||[]).map(d=>({
+      col:d.col,
+      nombreArchivo:d.nombreArchivo,
+      mimeType:d.mimeType,
+      uploaded:!!d.uploaded,
+      fileUrl:d.fileUrl||'',
+      tieneArchivoLocal:!!d.base64
+    }))
+  };
+}
+
+function downloadBackup(job){
+  if(!job)return;
+  const f=job.fila||{};
+  const docNum=String(f['Numero de Identificación de la persona cuidadora']||f['Numero de identificación de la persona con discapacidad']||'cuidador').replace(/\D+/g,'')||'cuidador';
+  const fname=`respaldo_cuidador_${docNum}_${String(job.id||'').slice(0,18)}.json`;
+  const blob=new Blob([JSON.stringify(buildBackupObject(job),null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=fname;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(_){}},2000);
+}
+
+function buildCopyText(job){
+  if(!job)return '';
+  const f=job.fila||{};
+  const lines=['RESPALDO REGISTRO DE CUIDADORES','ID: '+(job.id||''),'Fecha: '+(job.createdAt?new Date(job.createdAt).toLocaleString('es-CO'):new Date().toLocaleString('es-CO')),'Ruta: '+(job.ruta||'manual'),''];
+  Object.keys(f).forEach(k=>{
+    const v=String(f[k]||'').trim();
+    if(v)lines.push(k+': '+v);
+  });
+  return lines.join('\n');
+}
+
+async function copyBackup(job){
+  const text=buildCopyText(job);
+  if(!text)return;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      alert('Respuestas copiadas. Ya puede pegarlas en WhatsApp o correo.');
+      return;
+    }
+  }catch(_){}
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');alert('Respuestas copiadas. Ya puede pegarlas en WhatsApp o correo.');}
+  catch(_){alert('No se pudo copiar automáticamente. Use “Descargar respaldo (.json)”.');}
+  ta.remove();
+}
+
+document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,it=by[cur],d=docBy[cur];
   if(a==='next')step(1);
   else if(a==='back')step(-1);
   else if(a==='zoom'){zoom=(zoom+1)%3;document.documentElement.style.fontSize=[100,115,130][zoom]+'%'}
-  else if(a==='reset'){route=null;ans={};docFiles={};for(const k in dparts)delete dparts[k];clearDraft();sending=false;go('welcome')}
+  else if(a==='reset'){
+    route=null;ans={};docFiles={};activeFailedJob=null;activeFailedSavedLocally=true;autoRetryCount=0;
+    for(const k in dparts)delete dparts[k];
+    await clearDraft();sending=false;go('welcome');
+  }
+  else if(a==='reset_confirm'){
+    if(!confirm('Este registro aún tiene datos pendientes por enviar. ¿Seguro que desea empezar uno nuevo? (El registro quedará en la pantalla de inicio si pudo guardarse).'))return;
+    route=null;ans={};docFiles={};activeFailedJob=null;autoRetryCount=0;
+    for(const k in dparts)delete dparts[k];
+    sending=false;pendList=await loadPend();go('welcome');
+  }
   else if(a==='resume'){resumeDraft()}
   else if(a==='route'){route=b.dataset.r;step(1)}
   else if(a==='goroute'){go('route')}
   else if(a==='send')submit();
+  else if(a==='retry_now'){
+    if(activeFailedJob){autoRetryCount=0;await runJobInteractive(activeFailedJob);}
+    else{await flushInteractive();}
+  }
+  else if(a==='flush_now'){await flushInteractive();}
+  else if(a==='dl_backup'){downloadBackup(activeFailedJob||pendList[pendList.length-1]);}
+  else if(a==='copy_backup'){await copyBackup(activeFailedJob||pendList[pendList.length-1]);}
+  else if(a==='dl_pend'){
+    const j=pendList.find(x=>x.id===b.dataset.id);
+    if(j)downloadBackup(j);
+  }
+  else if(a==='del_pend'){
+    const j=pendList.find(x=>x.id===b.dataset.id);
+    if(!j)return;
+    if(!confirm(`¿Seguro que desea descartar el registro pendiente de "${jobDisplayName(j)}"? Esta acción no se puede deshacer.`))return;
+    await removePend(j.id);
+    render();
+  }
   else if(a==='inc'||a==='dec'){ans[it.k]=Math.max(0,(+ans[it.k]||0)+(a==='inc'?1:-1));$('#in').value=ans[it.k];foot()}
   else if(a==='opt'){
     const o=it.op[+b.dataset.i];
@@ -706,12 +986,14 @@ document.addEventListener('click',e=>{
       const hasF=Object.keys(docFiles[d.k]||{}).length>0;
       if(hasF&&!confirm('Si cambia de opción, se borrarán las fotos o archivos que ya agregó en este documento. ¿Desea cambiar?'))return;
       ans[d.k].mode=mc.val;docFiles[d.k]={};delete ans[d.k].verified;
+      await saveDraftDocs();
     }
     render();
   }
   else if(a==='resetmode'&&d){
     delete ans[d.k];
     docFiles[d.k]={};
+    await saveDraftDocs();
     render();
   }
   else if(a==='pick'&&d){
@@ -724,6 +1006,7 @@ document.addEventListener('click',e=>{
   else if(a==='deldoc'&&d){
     if(docFiles[d.k])delete docFiles[d.k][b.dataset.slot];
     if(ans[d.k])delete ans[d.k].verified;
+    await saveDraftDocs();
     render();
   }
   else if(a==='dver'&&d){
@@ -743,7 +1026,7 @@ document.addEventListener('focusin',e=>{if(isTxt(e.target)){document.body.classL
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!isTxt(document.activeElement))document.body.classList.remove('typing')},150));
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(keep,100));
 
-let hasDraft=false;
+let hasDraft=false, lastDbError='';
 function openDB(){
   return new Promise((res,rej)=>{
     const req=indexedDB.open('sispro_cuidadores_db',1);
@@ -752,40 +1035,452 @@ function openDB(){
     req.onerror=()=>rej(req.error);
   });
 }
-async function dbGet(k){try{const db=await openDB();return await new Promise((res,rej)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}catch(e){return null;}}
-async function dbSet(k,v){try{const db=await openDB();await new Promise((res,rej)=>{const r=db.transaction('kv','readwrite').objectStore('kv').put(v,k);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}catch(e){}}
-
-async function saveDraft(){
-  if(['welcome','done','queued'].includes(cur))return;
-  await dbSet('draft',{ans,docFiles,cur,route});
-  hasDraft=true;
-}
-async function clearDraft(){await dbSet('draft',null);hasDraft=false;}
-async function resumeDraft(){
-  const d=await dbGet('draft');
-  if(d){ans=d.ans||{};docFiles=d.docFiles||{};route=d.route||null;go(seq().includes(d.cur)?d.cur:'welcome');}
-}
-
-async function post(rec){
-  if(D.cfg.url.startsWith('PEGA'))return false;
+async function dbGet(k){
   try{
-    const r=await fetch(D.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)});
-    return !!(await r.json()).ok;
-  }catch(e){return false;}
+    const db=await openDB();
+    return await new Promise((res,rej)=>{
+      const r=db.transaction('kv').objectStore('kv').get(k);
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>rej(r.error);
+    });
+  }catch(e){
+    lastDbError=String(e&&e.message?e.message:e);
+    return null;
+  }
+}
+async function dbSet(k,v){
+  try{
+    const db=await openDB();
+    await new Promise((res,rej)=>{
+      const tx=db.transaction('kv','readwrite');
+      tx.objectStore('kv').put(v,k);
+      tx.oncomplete=()=>res();
+      tx.onerror=()=>rej(tx.error||new Error('Error guardando en IndexedDB'));
+      tx.onabort=()=>rej(tx.error||new Error('Transacción cancelada en IndexedDB'));
+    });
+    return true;
+  }catch(e){
+    lastDbError=String(e&&e.message?e.message:e);
+    console.warn('dbSet failed for',k,e);
+    return false;
+  }
+}
+
+async function saveDraftMeta(){
+  if(['welcome','done','queued','sending'].includes(cur))return;
+  const ok=await dbSet('draft_meta',{ans,cur,route});
+  if(ok)hasDraft=true;
+}
+async function saveDraftDocs(){
+  return await dbSet('draft_docs',docFiles);
+}
+async function clearDraft(){
+  await dbSet('draft_meta',null);
+  await dbSet('draft_docs',null);
+  await dbSet('draft',null);
+  hasDraft=false;
+}
+async function resumeDraft(){
+  const meta=await dbGet('draft_meta');
+  if(meta){
+    ans=meta.ans||{};
+    route=meta.route||null;
+    docFiles=(await dbGet('draft_docs'))||{};
+    go(seq().includes(meta.cur)?meta.cur:'welcome');
+    return;
+  }
+  const legacy=await dbGet('draft');
+  if(legacy){
+    ans=legacy.ans||{};
+    docFiles=legacy.docFiles||{};
+    route=legacy.route||null;
+    await saveDraftDocs();
+    go(seq().includes(legacy.cur)?legacy.cur:'welcome');
+  }
+}
+
+function estimatePayloadKB(job){
+  const docsBytes=(job.docs||[]).reduce((sum,d)=>sum+(d.uploaded?0:(d.base64||'').length),0);
+  const filaBytes=JSON.stringify(job.fila||{}).length;
+  return Math.max(1,Math.round((docsBytes+filaBytes)/1024));
+}
+
+function normalizeJob(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const docs=Array.isArray(raw.docs)?raw.docs.map(d=>({
+    col:d.col||DOCS[0].col,
+    nombreArchivo:d.nombreArchivo||'documento.jpg',
+    mimeType:d.mimeType||'image/jpeg',
+    base64:d.uploaded?'':(d.base64||''),
+    uploaded:!!d.uploaded,
+    fileUrl:d.fileUrl||''
+  })):[];
+  const job={
+    id:String(raw.id||(Date.now()+'-'+Math.random().toString(36).slice(2,8))),
+    hoja:raw.hoja!==undefined?raw.hoja:D.cfg.hoja,
+    fila:raw.fila||{},
+    ruta:raw.ruta||(docs.length?'manual':'auto'),
+    docs,
+    rowSaved:!!raw.rowSaved,
+    folderId:raw.folderId||'',
+    folderUrl:raw.folderUrl||'',
+    createdAt:raw.createdAt||new Date().toISOString(),
+    lastError:raw.lastError||'',
+    lastErrorDetail:raw.lastErrorDetail||'',
+    protocol:raw.protocol||'',
+    payloadKB:raw.payloadKB||0
+  };
+  job.payloadKB=estimatePayloadKB(job);
+  return job;
+}
+
+function withPendLock(fn){
+  const next=pendLock.then(fn,fn);
+  pendLock=next.catch(()=>{});
+  return next;
+}
+
+async function loadPend(){
+  const raw=(await dbGet('pend'))||[];
+  if(!Array.isArray(raw))return [];
+  return raw.map(normalizeJob).filter(Boolean);
+}
+
+function upsertPend(job){
+  const norm=normalizeJob(job);
+  if(!norm)return Promise.resolve(false);
+  return withPendLock(async()=>{
+    const list=await loadPend();
+    const idx=list.findIndex(x=>x.id===norm.id);
+    if(idx!==-1)list[idx]=norm;else list.push(norm);
+    const ok=await dbSet('pend',list);
+    pendList=list;
+    return ok;
+  });
+}
+
+function removePend(id){
+  return withPendLock(async()=>{
+    const list=(await loadPend()).filter(x=>x.id!==id);
+    const ok=await dbSet('pend',list);
+    pendList=list;
+    return ok;
+  });
+}
+
+async function fetchJsonWithTimeout(url,options,timeoutMs=35000){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){
+    return {ok:false,errorType:'offline',errorMsg:'Sin conexión a internet. Verifique el Wi-Fi o los datos móviles.',httpStatus:0,detail:'navigator.onLine === false'};
+  }
+  const hasAbort=typeof AbortController!=='undefined';
+  const ac=hasAbort?new AbortController():null;
+  const timer=ac?setTimeout(()=>ac.abort(),timeoutMs):null;
+  try{
+    const opts=Object.assign({redirect:'follow',credentials:'omit'},options||{});
+    if(ac)opts.signal=ac.signal;
+    const r=await fetch(url,opts);
+    const text=await r.text();
+    if(!r.ok){
+      const snippet=text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,220);
+      const friendly=r.status===413
+        ?'Los archivos son demasiado pesados para enviarlos en un solo paso.'
+        :r.status===401||r.status===403
+          ?'El servidor rechazó el permiso (verifique la publicación de Apps Script).'
+          :`El servidor respondió con error (${r.status}).`;
+      return {ok:false,errorType:'http',errorMsg:friendly,httpStatus:r.status,detail:snippet||r.statusText||''};
+    }
+    let data;
+    try{
+      data=JSON.parse(text);
+    }catch(_){
+      const snippet=text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,220);
+      return {ok:false,errorType:'non_json',errorMsg:'El servidor respondió una página HTML en vez de confirmación. Puede ser saturación temporal o un permiso en Apps Script.',httpStatus:r.status,detail:snippet||'Respuesta no JSON'};
+    }
+    if(!data||!data.ok){
+      return {ok:false,errorType:'server',errorMsg:(data&&data.error)||'El servidor no confirmó el guardado.',httpStatus:r.status,detail:JSON.stringify(data||{}).slice(0,220)};
+    }
+    return {ok:true,data,httpStatus:r.status};
+  }catch(err){
+    if(err&&err.name==='AbortError'){
+      return {ok:false,errorType:'timeout',errorMsg:'La conexión tardó demasiado y se canceló. Intente con mejor señal o Wi-Fi.',httpStatus:0,detail:`Timeout después de ${Math.round(timeoutMs/1000)}s`};
+    }
+    return {ok:false,errorType:'network',errorMsg:'No hubo comunicación con el servidor (se cortó el internet o la red bloqueó el envío).',httpStatus:0,detail:String(err&&err.message?err.message:err)};
+  }finally{
+    if(timer)clearTimeout(timer);
+  }
+}
+
+async function detectProtocol(){
+  if(D.cfg.url.startsWith('PEGA'))return 'demo';
+  if(cachedProtocol==='v2')return 'v2';
+  const sep=D.cfg.url.includes('?')?'&':'?';
+  const res=await fetchJsonWithTimeout(D.cfg.url+sep+'action=ping',{method:'GET'},10000);
+  if(res.ok&&res.data&&res.data.protocol==='v2'){
+    cachedProtocol='v2';
+    return 'v2';
+  }
+  return 'v1';
+}
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function retryOp(fn,maxAttempts=3,onRetry){
+  const delays=[2000,5000];
+  let last=null;
+  for(let attempt=1;attempt<=maxAttempts;attempt++){
+    last=await fn(attempt);
+    if(last.ok)return last;
+    const nonRetryable=last.errorType==='offline'||last.httpStatus===413||last.httpStatus===401||last.httpStatus===403||(typeof navigator!=='undefined'&&navigator.onLine===false);
+    if(nonRetryable||attempt>=maxAttempts)return last;
+    const wait=delays[Math.min(attempt-1,delays.length-1)];
+    if(onRetry)onRetry(attempt,maxAttempts,wait,last);
+    await sleep(wait);
+  }
+  return last;
+}
+
+async function sendJob(job,onProgress){
+  const report=patch=>{
+    sendState=Object.assign({},sendState,patch);
+    if(onProgress)onProgress(sendState);
+  };
+  let wakeLock=null;
+  try{
+    if(typeof navigator!=='undefined'&&navigator.wakeLock&&typeof navigator.wakeLock.request==='function'){
+      wakeLock=await navigator.wakeLock.request('screen').catch(()=>null);
+    }
+    if(D.cfg.url.startsWith('PEGA')){
+      job.lastError='Falta configurar la URL de Google Apps Script (modo prueba).';
+      job.lastErrorDetail=JSON.stringify({errorType:'demo',at:new Date().toISOString(),id:job.id},null,2);
+      const savedLocally=await upsertPend(job);
+      return {ok:false,job,savedLocally};
+    }
+
+    report({pct:5,label:'Conectando con el servidor…',sublabel:'Verificando señal y versión del sistema',retryText:''});
+    const proto=await detectProtocol();
+    job.protocol=proto;
+
+    const totalDocs=job.docs.length;
+    const totalSteps=proto==='v2'?1+totalDocs:1;
+
+    if(proto==='v2'){
+      const steps=[{label:'Guardar respuestas del formulario',status:job.rowSaved?'ok':'run'}];
+      job.docs.forEach((d,idx)=>{
+        steps.push({label:`Documento ${idx+1} de ${totalDocs}: ${d.nombreArchivo}`,status:d.uploaded?'ok':'wait'});
+      });
+      report({pct:job.rowSaved?Math.round(1/totalSteps*100):10,label:job.rowSaved?'Retomando documentos pendientes…':'Guardando sus respuestas…',sublabel:`Registro ${job.id}`,retryText:'',steps});
+
+      if(!job.rowSaved){
+        const initRes=await retryOp(()=>fetchJsonWithTimeout(D.cfg.url,{
+          method:'POST',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({
+            action:'init',
+            id:job.id,
+            hoja:job.hoja,
+            fila:job.fila,
+            ruta:job.ruta,
+            totalDocs
+          })
+        },35000),3,(att,max)=>{
+          report({retryText:`La conexión falló. Reintentando respuestas (${att+1} de ${max})…`});
+        });
+
+        if(!initRes.ok){
+          steps[0].status='err';
+          job.lastError=initRes.errorMsg;
+          job.lastErrorDetail=JSON.stringify({id:job.id,step:'init',protocol:proto,errorType:initRes.errorType,httpStatus:initRes.httpStatus,detail:initRes.detail,payloadKB:job.payloadKB,at:new Date().toISOString()},null,2);
+          report({steps,retryText:''});
+          const savedLocally=await upsertPend(job);
+          return {ok:false,job,savedLocally};
+        }
+        job.rowSaved=true;
+        job.folderId=(initRes.data&&initRes.data.folderId)||job.folderId||'';
+        job.folderUrl=(initRes.data&&initRes.data.folderUrl)||job.folderUrl||'';
+        steps[0].status='ok';
+        await upsertPend(job);
+        report({pct:Math.round(1/totalSteps*100),retryText:'',steps});
+      }
+
+      for(let i=0;i<job.docs.length;i++){
+        const doc=job.docs[i];
+        if(doc.uploaded)continue;
+        steps[i+1].status='run';
+        const docTimeout=doc.mimeType==='application/pdf'?120000:65000;
+        const pctStart=Math.round((1+i)/totalSteps*100);
+        report({pct:pctStart,label:`Subiendo documento ${i+1} de ${totalDocs}…`,sublabel:`${doc.nombreArchivo} (${formatMB(Math.round((doc.base64||'').length*0.75))})`,retryText:'',steps});
+
+        const upRes=await retryOp(()=>fetchJsonWithTimeout(D.cfg.url,{
+          method:'POST',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({
+            action:'upload_doc',
+            id:job.id,
+            hoja:job.hoja,
+            folderId:job.folderId,
+            col:doc.col,
+            nombreArchivo:doc.nombreArchivo,
+            mimeType:doc.mimeType,
+            base64:doc.base64,
+            docIndex:i+1,
+            totalDocs
+          })
+        },docTimeout),3,(att,max)=>{
+          report({retryText:`Subida lenta. Reintentando documento ${i+1} (${att+1} de ${max})…`});
+        });
+
+        if(!upRes.ok){
+          steps[i+1].status='err';
+          job.lastError=`Se guardaron sus respuestas, pero falló el documento ${i+1} (${doc.nombreArchivo}): ${upRes.errorMsg}`;
+          job.lastErrorDetail=JSON.stringify({id:job.id,step:`upload_doc:${i+1}`,archivo:doc.nombreArchivo,protocol:proto,errorType:upRes.errorType,httpStatus:upRes.httpStatus,detail:upRes.detail,payloadKB:estimatePayloadKB({fila:{},docs:[doc]}),at:new Date().toISOString()},null,2);
+          report({steps,retryText:''});
+          const savedLocally=await upsertPend(job);
+          return {ok:false,job,savedLocally};
+        }
+
+        doc.uploaded=true;
+        doc.base64='';
+        doc.fileUrl=(upRes.data&&upRes.data.fileUrl)||'';
+        steps[i+1].status='ok';
+        job.payloadKB=estimatePayloadKB(job);
+        await upsertPend(job);
+        report({pct:Math.round((2+i)/totalSteps*100),retryText:'',steps});
+      }
+
+      await removePend(job.id);
+      report({pct:100,label:'¡Envío completo!',sublabel:'Todo llegó correctamente.',retryText:''});
+      return {ok:true,job};
+    }
+
+    // Fallback compatible v1 (un solo POST si Apps Script aún no se actualiza a v2)
+    const remainingDocs=job.docs.filter(d=>!d.uploaded).map(d=>({
+      col:d.col,
+      nombreArchivo:d.nombreArchivo,
+      mimeType:d.mimeType,
+      base64:d.base64
+    }));
+    job.payloadKB=estimatePayloadKB(job);
+    const v1Steps=[{label:`Enviar respuestas y ${remainingDocs.length} documento(s) (modo compatible)`,status:'run'}];
+    report({pct:25,label:'Enviando registro completo…',sublabel:`Peso aproximado: ${formatMB(job.payloadKB*1024)}`,retryText:'',steps:v1Steps});
+
+    const v1Res=await retryOp(()=>fetchJsonWithTimeout(D.cfg.url,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({
+        id:job.id,
+        hoja:job.hoja,
+        fila:job.fila,
+        docs:remainingDocs
+      })
+    },120000),3,(att,max)=>{
+      report({retryText:`Conexión inestable. Reintentando envío (${att+1} de ${max})…`});
+    });
+
+    if(!v1Res.ok){
+      v1Steps[0].status='err';
+      job.lastError=v1Res.errorMsg;
+      job.lastErrorDetail=JSON.stringify({id:job.id,step:'legacy_v1',protocol:proto,errorType:v1Res.errorType,httpStatus:v1Res.httpStatus,detail:v1Res.detail,payloadKB:job.payloadKB,at:new Date().toISOString()},null,2);
+      report({steps:v1Steps,retryText:''});
+      const savedLocally=await upsertPend(job);
+      return {ok:false,job,savedLocally};
+    }
+
+    job.rowSaved=true;
+    job.docs.forEach(d=>{d.uploaded=true;d.base64='';});
+    await removePend(job.id);
+    v1Steps[0].status='ok';
+    report({pct:100,label:'¡Envío completo!',sublabel:'Todo llegó correctamente.',retryText:'',steps:v1Steps});
+    return {ok:true,job};
+  }finally{
+    if(wakeLock&&typeof wakeLock.release==='function'){
+      wakeLock.release().catch(()=>{});
+    }
+  }
+}
+
+async function runJobInteractive(job,clearDraftIfSafe=false){
+  if(sending)return;
+  stopAutoRetry();
+  sending=true;
+  sendState={pct:5,label:'Preparando envío…',sublabel:'',retryText:'',steps:[]};
+  cur='sending';
+  render();
+  const res=await sendJob(job,()=>updateProgressUI());
+  sending=false;
+  if(res.ok){
+    activeFailedJob=null;
+    activeFailedSavedLocally=true;
+    autoRetryCount=0;
+    if(clearDraftIfSafe)await clearDraft();
+    go('done');
+  }else{
+    activeFailedJob=res.job;
+    activeFailedSavedLocally=!!res.savedLocally;
+    if(clearDraftIfSafe&&res.savedLocally)await clearDraft();
+    cur='queued';
+    render();
+    scheduleAutoRetry();
+  }
 }
 
 async function flush(){
-  const list=(await dbGet('pend'))||[];
-  if(!list.length){pendList=[];return;}
-  const left=[];
-  for(const r of list)if(!await post(r))left.push(r);
-  await dbSet('pend',left);
-  pendList=left;
-  if(cur==='welcome')render();
+  if(flushing||sending)return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+  if(D.cfg.url.startsWith('PEGA'))return;
+  flushing=true;
+  try{
+    const list=await loadPend();
+    pendList=list;
+    if(!list.length)return;
+    for(const job of list){
+      if(sending)break;
+      const res=await sendJob(job);
+      if(!res.ok)break;
+    }
+    pendList=await loadPend();
+    if(cur==='welcome')render();
+  }finally{
+    flushing=false;
+  }
 }
 
-async function submit(){
-  sending=true;render();
+async function flushInteractive(){
+  if(flushing||sending)return;
+  const list=await loadPend();
+  pendList=list;
+  if(!list.length){render();return;}
+  flushing=true;
+  sending=true;
+  cur='sending';
+  sendState={pct:5,label:`Enviando ${list.length} registro(s) pendiente(s)…`,sublabel:'',retryText:'',steps:[]};
+  render();
+  let failed=null, savedLocally=true;
+  try{
+    for(let i=0;i<list.length;i++){
+      const job=list[i];
+      const res=await sendJob(job,()=>updateProgressUI());
+      if(!res.ok){failed=res.job;savedLocally=res.savedLocally;break;}
+    }
+    pendList=await loadPend();
+  }finally{
+    flushing=false;
+    sending=false;
+  }
+  if(!failed){
+    activeFailedJob=null;
+    autoRetryCount=0;
+    go('done');
+  }else{
+    activeFailedJob=failed;
+    activeFailedSavedLocally=savedLocally;
+    autoRetryCount=0;
+    cur='queued';
+    render();
+    scheduleAutoRetry();
+  }
+}
+
+function buildJobFromCurrent(){
   const fila={};
   ALL.forEach(x=>{fila[x.col]=(x.k[0]==='c'||vis(x))?show(x):''});
   const docsPayload=[];
@@ -801,38 +1496,56 @@ async function submit(){
         col:d.col,
         nombreArchivo:`${d.k}_${slotId}.${ext}`,
         mimeType:f.mime,
-        base64:f.dataUrl.split(',')[1]||''
+        base64:(f.dataUrl||'').split(',')[1]||'',
+        uploaded:false
       });
     });
   });
   if(r==='pdf'){
     const f=(docFiles.doc_all||{}).ambas;
-    if(f)docsPayload.push({col:DOCS[0].col,nombreArchivo:'doc_todos_en_un_pdf.pdf',mimeType:f.mime,base64:f.dataUrl.split(',')[1]||''});
+    if(f)docsPayload.push({col:DOCS[0].col,nombreArchivo:'doc_todos_en_un_pdf.pdf',mimeType:f.mime,base64:(f.dataUrl||'').split(',')[1]||'',uploaded:false});
   }
-  const rec={
+  return normalizeJob({
     id:Date.now()+'-'+Math.random().toString(36).slice(2,8),
     hoja:D.cfg.hoja,
+    ruta:r,
     fila,
-    docs:docsPayload
-  };
-  const ok=await post(rec);
-  if(!ok){
-    const list=(await dbGet('pend'))||[];
-    list.push(rec);
-    await dbSet('pend',list);
-    pendList=list;
-  }
-  await clearDraft();
-  sending=false;
-  go(ok?'done':'queued');
+    docs:docsPayload,
+    createdAt:new Date().toISOString()
+  });
 }
 
+async function submit(){
+  if(sending)return;
+  autoRetryCount=0;
+  const job=buildJobFromCurrent();
+  await runJobInteractive(job,true);
+}
+
+window.addEventListener('beforeunload',e=>{
+  if(sending||cur==='queued'){
+    e.preventDefault();
+    e.returnValue='';
+  }
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&!sending&&cur==='welcome')flush();
+});
+addEventListener('online',()=>{
+  if(cur==='queued'&&activeFailedJob&&!sending){
+    autoRetryCount=0;
+    runJobInteractive(activeFailedJob);
+  }else if(cur==='welcome'){
+    flush();
+  }
+});
+
 (async()=>{
-  const d=await dbGet('draft');
-  hasDraft=!!d;
-  pendList=(await dbGet('pend'))||[];
+  const meta=await dbGet('draft_meta');
+  const legacy=meta?null:await dbGet('draft');
+  hasDraft=!!(meta||legacy);
+  pendList=await loadPend();
   render();
   flush();
 })();
-addEventListener('online',flush);
 </script></body></html>
