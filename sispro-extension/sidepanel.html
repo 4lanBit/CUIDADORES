@@ -67,8 +67,11 @@
         </div>
 
         <div class="action-stack">
-          <button type="button" id="btnAutofill" class="btn primary big">⚡ Autollenar esta pantalla de SISPRO</button>
-          <button type="button" id="btnClearMarks" class="btn outline sm">Limpiar marcas en la página</button>
+          <button type="button" id="btnAutofill" class="btn primary big">⚡ Autollenar todo el formulario (todas las secciones)</button>
+          <div class="row-gap">
+            <button type="button" id="btnAutofillCurrent" class="btn secondary sm full">Solo sección abierta</button>
+            <button type="button" id="btnClearMarks" class="btn outline sm">Limpiar marcas</button>
+          </div>
         </div>
 
         <div id="fillReport" class="report-box" hidden></div>

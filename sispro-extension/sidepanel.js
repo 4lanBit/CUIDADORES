@@ -336,7 +336,7 @@
           return api.diagnoseSispro();
         }
         if (act === 'fill') {
-          return api.fillSispro(data);
+          return api.fillSispro(data && data.record ? data.record : data, (data && data.options) || {});
         }
         return { ok: false, error: 'Acción desconocida' };
       },
@@ -351,11 +351,17 @@
     var alreadyMap = {};
     var ambMap = {};
     var skippedMap = {};
+    var chapters = [];
+    var scopeLabel = '';
     var totalMatched = 0;
 
     reports.forEach(function (r) {
       if (!r || !r.ok) return;
+      if (!scopeLabel && r.scopeLabel) scopeLabel = r.scopeLabel;
       totalMatched += r.totalMatched || 0;
+      if (Array.isArray(r.chapters) && r.chapters.length) {
+        chapters = chapters.concat(r.chapters);
+      }
       (r.filled || []).forEach(function (x) { filledMap[x.key] = x; });
       (r.alreadySet || []).forEach(function (x) { if (!filledMap[x.key]) alreadyMap[x.key] = x; });
       (r.ambiguous || []).forEach(function (x) { ambMap[x.key] = x; });
@@ -363,6 +369,8 @@
     });
 
     return {
+      scopeLabel: scopeLabel,
+      chapters: chapters,
       totalMatched: totalMatched,
       filled: Object.values(filledMap),
       alreadySet: Object.values(alreadyMap),
@@ -371,29 +379,48 @@
     };
   }
 
-  async function onAutofill() {
+  async function onAutofill(expandAllSections) {
     if (!state.selected) return;
+    var expandAll = expandAllSections !== false;
     var repBox = $('#fillReport');
     repBox.hidden = false;
     repBox.className = 'report-box';
-    repBox.textContent = 'Autollenando campos en SISPRO…';
+    repBox.textContent = expandAll
+      ? 'Recorriendo y llenando todas las secciones en SISPRO… (puede tardar unos segundos)'
+      : 'Autollenando la sección abierta en SISPRO…';
     $('#btnAutofill').disabled = true;
+    var btnCur = $('#btnAutofillCurrent');
+    if (btnCur) btnCur.disabled = true;
 
     try {
       var tab = await getActiveTab();
       if (!isSisproUrl(tab.url)) {
         throw new Error('Abre primero la página de SISPRO (https://web.sispro.gov.co/RLCPD/FrontEnd/Cuidador/Solicitante) en la pestaña activa.');
       }
-      var frameResults = await runOnAllFrames(tab.id, 'fill', state.selected);
+      var frameResults = await runOnAllFrames(tab.id, 'fill', {
+        record: state.selected,
+        options: { expandAllSections: expandAll }
+      });
       var agg = aggregateFillReports(frameResults);
 
-      var cls = agg.ambiguous.length ? 'warn' : (agg.filled.length || agg.alreadySet.length ? 'ok' : 'warn');
+      var pendingChapters = agg.chapters.filter(function (c) { return !c.sisproOk; });
+      var cls = (agg.ambiguous.length || pendingChapters.length) ? 'warn' : (agg.filled.length || agg.alreadySet.length ? 'ok' : 'warn');
       repBox.className = 'report-box ' + cls;
-      var html = '<div class="stat-row">' +
+
+      var html = '';
+      if (agg.scopeLabel) {
+        html += '<div style="font-size:11px;color:#5a5d7a;margin-bottom:4px"><strong>Ámbito:</strong> ' + esc(agg.scopeLabel) + '</div>';
+      }
+      html += '<div class="stat-row">' +
         '<span class="stat-chip">✓ Llenados: ' + agg.filled.length + '</span>' +
         '<span class="stat-chip">= Ya estaban: ' + agg.alreadySet.length + '</span>' +
-        '<span class="stat-chip">⚠ Revisar: ' + agg.ambiguous.length + '</span>' +
-      '</div>';
+        '<span class="stat-chip">⚠ Revisar: ' + agg.ambiguous.length + '</span>';
+      if (agg.chapters.length) {
+        var okCount = agg.chapters.length - pendingChapters.length;
+        html += '<span class="stat-chip">📂 Secciones: ' + agg.chapters.length + '</span>';
+        html += '<span class="stat-chip">OK en SISPRO: ' + okCount + '/' + agg.chapters.length + '</span>';
+      }
+      html += '</div>';
 
       if (agg.totalMatched === 0) {
         html += '<p>No se reconocieron campos en esta pantalla. Ve a <strong>Config / Diag → Diagnosticar</strong> y comparte el JSON para ajustar selectores exactos.</p>';
@@ -404,6 +431,12 @@
             return '<li>' + esc(a.label) + (a.reason ? ' — ' + esc(a.reason) : '') + '</li>';
           }).join('') + '</ul>';
       }
+      if (expandAll && pendingChapters.length) {
+        html += '<strong>Secciones pendientes en SISPRO:</strong><ul>' +
+          pendingChapters.map(function (c) {
+            return '<li>' + esc(c.title) + '</li>';
+          }).join('') + '</ul>';
+      }
       repBox.innerHTML = html;
       showToast('Autollenado listo (' + agg.filled.length + ' campos)', 'ok');
     } catch (err) {
@@ -412,6 +445,7 @@
       showToast('Error al autollenar', 'err');
     } finally {
       $('#btnAutofill').disabled = false;
+      if (btnCur) btnCur.disabled = false;
     }
   }
 
@@ -562,7 +596,8 @@
 
     $('#btnGoRecords').addEventListener('click', function () { switchTab('records'); });
     $('#btnBackToList').addEventListener('click', function () { switchTab('records'); });
-    $('#btnAutofill').addEventListener('click', onAutofill);
+    $('#btnAutofill').addEventListener('click', function () { onAutofill(true); });
+    $('#btnAutofillCurrent').addEventListener('click', function () { onAutofill(false); });
     $('#btnClearMarks').addEventListener('click', onClearMarks);
     $('#btnMarkSispro').addEventListener('click', onMarkSispro);
 
