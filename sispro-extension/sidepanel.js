@@ -4,6 +4,7 @@
 (function () {
   'use strict';
 
+  var PANEL_VERSION = '1.2.0';
   var SCHEMA = window.SISPRO_SCHEMA;
   var state = {
     cfg: {
@@ -12,7 +13,8 @@
     },
     records: [],
     selected: null,
-    lastDiag: null
+    lastDiag: null,
+    lastFillDebug: ''
   };
 
   function $(sel) { return document.querySelector(sel); }
@@ -353,11 +355,18 @@
     var skippedMap = {};
     var chapters = [];
     var scopeLabel = '';
+    var contentVersion = '';
+    var debugLines = [];
     var totalMatched = 0;
 
     reports.forEach(function (r) {
       if (!r || !r.ok) return;
       if (!scopeLabel && r.scopeLabel) scopeLabel = r.scopeLabel;
+      if (!contentVersion && r.version) contentVersion = r.version;
+      if (Array.isArray(r.debugLog) && r.debugLog.length) {
+        debugLines.push('--- Frame: ' + (r.frameUrl || 'desconocido') + ' (motor v' + (r.version || 'antiguo') + ') ---');
+        debugLines = debugLines.concat(r.debugLog);
+      }
       totalMatched += r.totalMatched || 0;
       if (Array.isArray(r.chapters) && r.chapters.length) {
         chapters = chapters.concat(r.chapters);
@@ -370,6 +379,8 @@
 
     return {
       scopeLabel: scopeLabel,
+      contentVersion: contentVersion || 'antiguo',
+      debugLog: debugLines,
       chapters: chapters,
       totalMatched: totalMatched,
       filled: Object.values(filledMap),
@@ -402,15 +413,18 @@
         options: { expandAllSections: expandAll }
       });
       var agg = aggregateFillReports(frameResults);
+      state.lastFillDebug = agg.debugLog.join('\n') || 'Sin líneas de depuración';
 
       var pendingChapters = agg.chapters.filter(function (c) { return !c.sisproOk; });
-      var cls = (agg.ambiguous.length || pendingChapters.length) ? 'warn' : (agg.filled.length || agg.alreadySet.length ? 'ok' : 'warn');
+      var verMismatch = agg.contentVersion !== PANEL_VERSION;
+      var cls = (verMismatch || agg.ambiguous.length || pendingChapters.length) ? 'warn' : (agg.filled.length || agg.alreadySet.length ? 'ok' : 'warn');
       repBox.className = 'report-box ' + cls;
 
       var html = '';
-      if (agg.scopeLabel) {
-        html += '<div style="font-size:11px;color:#5a5d7a;margin-bottom:4px"><strong>Ámbito:</strong> ' + esc(agg.scopeLabel) + '</div>';
+      if (verMismatch) {
+        html += '<div class="info-box err" style="margin-bottom:6px"><strong>⚠️ Versión desfasada:</strong> Panel v' + esc(PANEL_VERSION) + ' vs Motor v' + esc(agg.contentVersion) + '. Recarga la extensión en <code>chrome://extensions</code> y presiona <strong>F5</strong> en SISPRO.</div>';
       }
+      html += '<div style="font-size:11px;color:#5a5d7a;margin-bottom:4px"><strong>Motor:</strong> v' + esc(agg.contentVersion) + (agg.scopeLabel ? ' · <strong>Ámbito:</strong> ' + esc(agg.scopeLabel) : '') + '</div>';
       html += '<div class="stat-row">' +
         '<span class="stat-chip">✓ Llenados: ' + agg.filled.length + '</span>' +
         '<span class="stat-chip">= Ya estaban: ' + agg.alreadySet.length + '</span>' +
@@ -437,6 +451,10 @@
             return '<li>' + esc(c.title) + '</li>';
           }).join('') + '</ul>';
       }
+      html += '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:11px">🐞 Ver log de depuración</summary>' +
+        '<div style="margin-top:6px"><button type="button" class="copy-mini" data-copy-debug="1">📋 Copiar log</button></div>' +
+        '<pre class="code-box">' + esc(state.lastFillDebug) + '</pre></details>';
+
       repBox.innerHTML = html;
       showToast('Autollenado listo (' + agg.filled.length + ' campos)', 'ok');
     } catch (err) {
@@ -606,6 +624,11 @@
     });
 
     document.addEventListener('click', function (e) {
+      var dbgBtn = e.target.closest('[data-copy-debug]');
+      if (dbgBtn) {
+        if (state.lastFillDebug) copyText(state.lastFillDebug, 'log de depuración');
+        return;
+      }
       var btn = e.target.closest('[data-copy]');
       if (!btn) return;
       copyText(btn.dataset.copy, btn.dataset.copyLbl);

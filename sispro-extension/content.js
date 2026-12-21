@@ -13,7 +13,9 @@
 (function (global) {
   'use strict';
 
-  if (global.__SISPRO_CONTENT_LOADED) return;
+  var CONTENT_VERSION = '1.2.0';
+  if (global.__SISPRO_CONTENT_VERSION === CONTENT_VERSION) return;
+  global.__SISPRO_CONTENT_VERSION = CONTENT_VERSION;
   global.__SISPRO_CONTENT_LOADED = true;
 
   var SCHEMA = global.SISPRO_SCHEMA;
@@ -786,9 +788,16 @@
       var lb = document.getElementById(lid);
       if (lb) return lb;
     }
-    // Respaldo: popper abierto con mayor z-index
+    // Respaldo: popper abierto con mayor z-index que no pertenezca a un control fuera del ambito activo
+    var scope = getActiveScope();
     var poppers = Array.prototype.slice.call(document.querySelectorAll('.el-select__popper')).filter(function (p) {
-      return p.getAttribute('aria-hidden') !== 'true' && !isExplicitlyHidden(p);
+      if (p.getAttribute('aria-hidden') === 'true' || isExplicitlyHidden(p)) return false;
+      var ul = p.querySelector('.el-select-dropdown__list, [role="listbox"]');
+      if (ul && ul.id && scope !== document) {
+        var owner = document.querySelector('[aria-controls="' + cssEscape(ul.id) + '"]');
+        if (owner && !scope.contains(owner)) return false;
+      }
+      return true;
     });
     if (!poppers.length) return null;
     poppers.sort(function (a, b) { return getZIndex(b) - getZIndex(a); });
@@ -822,7 +831,7 @@
     });
   }
 
-  async function applyElSelect(group, targetVal) {
+  async function applyElSelect(group, targetVal, log) {
     var elSelect = group.elements[0];
     var wrapper = group.wrapper || elSelect.querySelector('.el-select__wrapper') || elSelect;
     var input = group.input || elSelect.querySelector('input[role="combobox"], input.el-select__input');
@@ -842,7 +851,7 @@
     var listbox = null;
     var opts = [];
     var waited = 0;
-    var clickedInputFallback = false;
+    var clickedFallback = false;
 
     while (waited < 900) {
       listbox = findElSelectListbox(input);
@@ -850,17 +859,20 @@
         opts = collectElSelectOptions(listbox);
         if (opts.length > 0) break;
       }
-      if (!clickedInputFallback && waited >= 180 && input && input.getAttribute && input.getAttribute('aria-expanded') !== 'true') {
-        clickedInputFallback = true;
-        if (typeof input.click === 'function') input.click();
+      if (!clickedFallback && waited >= 180 && (!input || !input.getAttribute || input.getAttribute('aria-expanded') !== 'true')) {
+        clickedFallback = true;
+        if (input && typeof input.click === 'function') input.click();
+        var caret = elSelect.querySelector('.el-select__caret, .el-select__suffix');
+        if (caret && typeof caret.click === 'function') caret.click();
       }
       await sleep(50);
       waited += 50;
     }
 
     if (!listbox || !opts.length) {
+      if (log) log.push('  ! el-select ' + (group.key || '?') + ': no abrio lista (waited=' + waited + 'ms)');
       highlightElement(elSelect, 'warn', 'No abrió lista');
-      return { status: 'ambiguous', reason: 'No se pudo abrir la lista de opciones para "' + targetVal + '"' };
+      return { status: 'ambiguous', reason: 'No se pudo abrir la lista de opciones para "' + (group.key || 'campo') + '"' };
     }
 
     var match = findBestOption(opts, targetVal);
@@ -870,15 +882,23 @@
         (input || document).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       } catch (_) {}
       if (isPopperOpen(listbox) && typeof wrapper.click === 'function') wrapper.click();
+      if (log) log.push('  ! el-select ' + (group.key || '?') + ': sin coincidencia entre ' + opts.length + ' opciones');
       highlightElement(elSelect, 'warn', 'Opción no hallada');
-      return { status: 'ambiguous', reason: 'No se encontró "' + targetVal + '" en el desplegable' };
+      return { status: 'ambiguous', reason: 'No se encontró coincidencia en el desplegable (' + opts.length + ' opciones)' };
     }
 
     if (match.el.scrollIntoView) {
       try { match.el.scrollIntoView({ block: 'nearest' }); } catch (_) {}
     }
     match.el.click();
-    await sleep(160);
+
+    // Esperar hasta 350ms a que el popper termine de cerrarse antes del siguiente control
+    var closeWaited = 0;
+    while (closeWaited < 350) {
+      await sleep(50);
+      closeWaited += 50;
+      if (!isPopperOpen(listbox)) break;
+    }
 
     if (isPopperOpen(listbox)) {
       try {
@@ -890,12 +910,12 @@
     return { status: 'filled', applied: match.text };
   }
 
-  async function applyGroupValue(group, item, targetVal) {
+  async function applyGroupValue(group, item, targetVal, log) {
     var els = group.elements;
     if (!els.length) return { status: 'notFound' };
 
     if (group.kind === 'el-select') {
-      return await applyElSelect(group, targetVal);
+      return await applyElSelect(group, targetVal, log);
     }
 
     if (group.kind === 'select') {
@@ -1073,10 +1093,11 @@
     return 'Sección';
   }
 
-  async function fillContainerMultiPass(scanRoot, byKey, statusByKey, detailByKey, skipInsideCollapse) {
+  async function fillContainerMultiPass(scanRoot, byKey, statusByKey, detailByKey, skipInsideCollapse, log) {
     var maxPasses = 3;
-    var totalMatched = 0;
     var filledKeys = {};
+    var alreadyKeys = {};
+    var ambKeys = {};
     var matchedKeys = {};
 
     for (var pass = 1; pass <= maxPasses; pass++) {
@@ -1102,18 +1123,20 @@
         var targetVal = byKey[g.key];
         if (targetVal === undefined || targetVal === null || String(targetVal).trim() === '') continue;
 
-        var res = await applyGroupValue(g, item, targetVal);
+        var res = await applyGroupValue(g, item, targetVal, log);
         if (res.status === 'filled') {
           changedThisPass = true;
           filledKeys[g.key] = true;
           statusByKey[g.key] = 'filled';
           detailByKey[g.key] = { key: g.key, label: item.t, status: 'filled', applied: res.applied };
         } else if (res.status === 'alreadySet') {
+          alreadyKeys[g.key] = true;
           if (statusByKey[g.key] !== 'filled') {
             statusByKey[g.key] = 'alreadySet';
             detailByKey[g.key] = { key: g.key, label: item.t, status: 'alreadySet' };
           }
         } else if (res.status === 'ambiguous') {
+          ambKeys[g.key] = true;
           statusByKey[g.key] = 'ambiguous';
           detailByKey[g.key] = { key: g.key, label: item.t, status: 'ambiguous', reason: res.reason };
         }
@@ -1124,35 +1147,56 @@
       await sleep(500);
     }
 
-    totalMatched = Object.keys(matchedKeys).length;
-    return { matchedCount: totalMatched, filledCount: Object.keys(filledKeys).length };
+    return {
+      matchedCount: Object.keys(matchedKeys).length,
+      filledCount: Object.keys(filledKeys).length,
+      alreadyCount: Object.keys(alreadyKeys).length,
+      ambCount: Object.keys(ambKeys).length
+    };
   }
 
-  async function expandCollapseItem(cItem) {
+  async function expandCollapseItem(cItem, log, idx, total) {
+    var chTitle = getCollapseItemTitle(cItem);
     var header = cItem.querySelector('.el-collapse-item__header');
     var wrap = cItem.querySelector('.el-collapse-item__wrap');
     var content = cItem.querySelector('.el-collapse-item__content') || cItem;
-    if (!header) return content;
+    if (!header) {
+      if (log) log.push('[Cap ' + idx + '/' + total + '] ' + chTitle + ' | sin header');
+      return { content: content, wasOpen: false, expandedNow: false, expandMs: 0, controlsFound: hasFormControls(content) };
+    }
 
-    var isExpanded = header.getAttribute('aria-expanded') === 'true' &&
+    var wasOpen = header.getAttribute('aria-expanded') === 'true' &&
       cItem.classList.contains('is-active') &&
       wrap && !(wrap.style && wrap.style.display === 'none');
 
-    if (isExpanded && hasFormControls(content)) {
-      return content;
+    if (wasOpen && hasFormControls(content)) {
+      return { content: content, wasOpen: true, expandedNow: true, expandMs: 0, controlsFound: true };
     }
 
     if (header.scrollIntoView) {
       try { header.scrollIntoView({ block: 'nearest' }); } catch (_) {}
     }
-    if (!isExpanded && typeof header.click === 'function') {
+    if (!wasOpen && typeof header.click === 'function') {
       header.click();
     }
 
     var waited = 0;
-    while (waited < 2500) {
-      var expandedNow = header.getAttribute('aria-expanded') === 'true' &&
+    var fallbackTried = false;
+    var expandedNow = false;
+
+    while (waited < 3000) {
+      expandedNow = header.getAttribute('aria-expanded') === 'true' &&
         (!wrap || !(wrap.style && wrap.style.display === 'none'));
+      if (!fallbackTried && !expandedNow && waited >= 250) {
+        fallbackTried = true;
+        var titleEl = cItem.querySelector('.el-collapse-item__title');
+        var arrowEl = cItem.querySelector('.el-collapse-item__arrow');
+        if (titleEl && typeof titleEl.click === 'function') titleEl.click();
+        else if (arrowEl && typeof arrowEl.click === 'function') arrowEl.click();
+        try {
+          header.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+        } catch (_) {}
+      }
       var loader = document.getElementById('divLoadingMessage');
       var loadingHidden = !loader || isExplicitlyHidden(loader);
       if (expandedNow && loadingHidden) {
@@ -1162,13 +1206,27 @@
       await sleep(80);
       waited += 80;
     }
-    await sleep(180);
-    return content;
+
+    // Esperar a que termine la transicion de colapso de Element Plus (~300ms)
+    await sleep(350);
+    expandedNow = header.getAttribute('aria-expanded') === 'true' &&
+      (!wrap || !(wrap.style && wrap.style.display === 'none'));
+    return {
+      content: content,
+      wasOpen: wasOpen,
+      expandedNow: expandedNow,
+      expandMs: waited,
+      controlsFound: hasFormControls(content)
+    };
   }
 
   async function fillSispro(record, options) {
     var opts = options || {};
     var expandAll = opts.expandAllSections !== false;
+    var debugLog = [];
+    var t0 = Date.now();
+    var ts = function () { return '+' + (Date.now() - t0) + 'ms'; };
+
     clearHighlights();
 
     var parsed = SCHEMA.extractRecordAnswers(record);
@@ -1183,24 +1241,33 @@
       }
     });
 
+    var allOverlays = Array.prototype.slice.call(document.querySelectorAll('.el-overlay'));
+    var visOverlayZs = allOverlays.filter(function (ov) { return !isExplicitlyHidden(ov); }).map(getZIndex);
     var scope = getActiveScope();
     var scopeLabel = getScopeLabel(scope);
     var totalMatched = 0;
 
+    debugLog.push(ts() + ' Motor content.js v' + CONTENT_VERSION + ' | path=' + location.pathname + ' | expandAll=' + expandAll);
+    debugLog.push(ts() + ' Overlays: total=' + allOverlays.length + ', visibles(z)=' + JSON.stringify(visOverlayZs) + ' | Ambito=' + scopeLabel);
+
     var collapseItems = Array.prototype.slice.call(
       scope.querySelectorAll('.el-collapse .el-collapse-item')
     ).filter(function (ci) { return !isExplicitlyHidden(ci); });
+    debugLog.push(ts() + ' Capitulos .el-collapse-item visibles: ' + collapseItems.length);
 
     if (expandAll && collapseItems.length > 0) {
       // Si hubiera campos fuera del acordeon dentro del mismo modal, llenarlos primero
-      var outsideRes = await fillContainerMultiPass(scope, byKey, statusByKey, detailByKey, true);
+      var outsideRes = await fillContainerMultiPass(scope, byKey, statusByKey, detailByKey, true, debugLog);
       totalMatched += outsideRes.matchedCount;
+      if (outsideRes.matchedCount > 0) {
+        debugLog.push(ts() + ' Fuera de acordeon: matched=' + outsideRes.matchedCount + ', filled=' + outsideRes.filledCount);
+      }
 
       for (var idx = 0; idx < collapseItems.length; idx++) {
         var cItem = collapseItems[idx];
         var chTitle = getCollapseItemTitle(cItem);
-        var content = await expandCollapseItem(cItem);
-        var chRes = await fillContainerMultiPass(content, byKey, statusByKey, detailByKey, false);
+        var exp = await expandCollapseItem(cItem, debugLog, idx + 1, collapseItems.length);
+        var chRes = await fillContainerMultiPass(exp.content, byKey, statusByKey, detailByKey, false, debugLog);
         totalMatched += chRes.matchedCount;
         await sleep(180);
         var sisproOk = !!cItem.querySelector('.status-badge .el-tag--success');
@@ -1210,10 +1277,25 @@
           filled: chRes.filledCount,
           sisproOk: sisproOk
         });
+        debugLog.push(
+          ts() + ' [Cap ' + (idx + 1) + '/' + collapseItems.length + '] ' + chTitle +
+          ' | abierto=' + exp.expandedNow + (exp.wasOpen ? '(prev)' : '(' + exp.expandMs + 'ms)') +
+          ' | controles=' + chRes.matchedCount +
+          ' | llenados=' + chRes.filledCount +
+          ' | yaEstaban=' + chRes.alreadyCount +
+          ' | ambiguos=' + chRes.ambCount +
+          ' | sisproOk=' + sisproOk
+        );
       }
     } else {
-      var singleRes = await fillContainerMultiPass(scope, byKey, statusByKey, detailByKey, false);
+      var singleRes = await fillContainerMultiPass(scope, byKey, statusByKey, detailByKey, false, debugLog);
       totalMatched = singleRes.matchedCount;
+      debugLog.push(
+        ts() + ' Modo seccion unica: matched=' + singleRes.matchedCount +
+        ', filled=' + singleRes.filledCount +
+        ', already=' + singleRes.alreadyCount +
+        ', amb=' + singleRes.ambCount
+      );
       if (collapseItems.length > 0) {
         collapseItems.forEach(function (cItem) {
           var header = cItem.querySelector('.el-collapse-item__header');
@@ -1249,8 +1331,17 @@
       }
     });
 
+    debugLog.push(
+      ts() + ' Resumen: llenados=' + filled.length +
+      ', yaEstaban=' + alreadySet.length +
+      ', ambiguos=' + ambiguous.length +
+      ', noEnPantalla=' + notFoundOnPage.length +
+      ', omitidosCond=' + skippedConditional.length
+    );
+
     return {
       ok: true,
+      version: CONTENT_VERSION,
       frameUrl: location.origin + location.pathname,
       scopeLabel: scopeLabel,
       chapters: chaptersReport,
@@ -1259,7 +1350,8 @@
       alreadySet: alreadySet,
       ambiguous: ambiguous,
       notFoundOnPage: notFoundOnPage,
-      skippedConditional: skippedConditional
+      skippedConditional: skippedConditional,
+      debugLog: debugLog
     };
   }
 
@@ -1336,6 +1428,7 @@
 
     return {
       ok: true,
+      version: CONTENT_VERSION,
       url: location.origin + location.pathname,
       title: document.title || '',
       scopeLabel: getScopeLabel(scope),
@@ -1349,24 +1442,38 @@
     };
   }
 
-  if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+  // Exponer utilidades para ejecucion desde sidepanel y pruebas automatizadas
+  global.__SISPRO_ASSISTANT_API = {
+    version: CONTENT_VERSION,
+    getActiveScope: getActiveScope,
+    discoverGroups: discoverGroups,
+    fillSispro: fillSispro,
+    diagnoseSispro: diagnoseSispro,
+    clearHighlights: clearHighlights,
+    textSimilarity: textSimilarity,
+    findBestOption: findBestOption
+  };
+
+  if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage && !global.__SISPRO_MSG_BOUND) {
+    global.__SISPRO_MSG_BOUND = true;
     chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
-      if (!msg || !msg.type) return false;
+      var api = global.__SISPRO_ASSISTANT_API;
+      if (!msg || !msg.type || !api) return false;
       if (msg.type === 'CLEAR_HIGHLIGHTS') {
-        clearHighlights();
+        api.clearHighlights();
         sendResponse({ ok: true });
         return false;
       }
       if (msg.type === 'DIAGNOSE_SISPRO') {
         try {
-          sendResponse(diagnoseSispro());
+          sendResponse(api.diagnoseSispro());
         } catch (err) {
           sendResponse({ ok: false, error: String(err && err.message ? err.message : err) });
         }
         return false;
       }
       if (msg.type === 'FILL_SISPRO') {
-        fillSispro(msg.record || {}, msg.options || {})
+        api.fillSispro(msg.record || {}, msg.options || {})
           .then(sendResponse)
           .catch(function (err) {
             sendResponse({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -1376,15 +1483,4 @@
       return false;
     });
   }
-
-  // Exponer utilidades para pruebas automatizadas
-  global.__SISPRO_ASSISTANT_API = {
-    getActiveScope: getActiveScope,
-    discoverGroups: discoverGroups,
-    fillSispro: fillSispro,
-    diagnoseSispro: diagnoseSispro,
-    clearHighlights: clearHighlights,
-    textSimilarity: textSimilarity,
-    findBestOption: findBestOption
-  };
 })(typeof window !== 'undefined' ? window : globalThis);
