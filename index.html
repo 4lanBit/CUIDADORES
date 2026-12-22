@@ -653,20 +653,37 @@ function jobStatusText(job){
 let sendState={pct:0,label:'Preparando envío…',sublabel:'',retryText:'',steps:[]};
 let activeFailedJob=null, activeFailedSavedLocally=true;
 let cachedProtocol=null;
+let lastSendMode='';
+let bgFlushAbort=null, bgFlushPromise=null;
 let flushing=false, pendLock=Promise.resolve();
 let autoRetryTimer=null, autoRetryCount=0;
 const AUTO_RETRY_MAX=4, AUTO_RETRY_MS=25000;
 
+function getNetDiag(){
+  const c=(typeof navigator!=='undefined'&&(navigator.connection||navigator.mozConnection||navigator.webkitConnection))||null;
+  return {
+    onLine:typeof navigator!=='undefined'?navigator.onLine:null,
+    type:c&&c.type?c.type:'',
+    effectiveType:c&&c.effectiveType?c.effectiveType:'',
+    rtt:c&&typeof c.rtt==='number'?c.rtt:null,
+    downlink:c&&typeof c.downlink==='number'?c.downlink:null,
+    ver:'v2.4'
+  };
+}
+function isLikelyWifi(){
+  const c=(typeof navigator!=='undefined'&&(navigator.connection||navigator.mozConnection||navigator.webkitConnection))||null;
+  return !!(c&&c.type==='wifi');
+}
 function stopAutoRetry(){
   if(autoRetryTimer){clearTimeout(autoRetryTimer);autoRetryTimer=null;}
 }
 function scheduleAutoRetry(){
   stopAutoRetry();
   if(cur!=='queued'||!activeFailedJob||D.cfg.url.startsWith('PEGA'))return;
-  if(autoRetryCount>=AUTO_RETRY_MAX||!navigator.onLine)return;
+  if(autoRetryCount>=AUTO_RETRY_MAX)return;
   autoRetryTimer=setTimeout(async()=>{
     autoRetryTimer=null;
-    if(cur!=='queued'||sending||!activeFailedJob||!navigator.onLine)return;
+    if(cur!=='queued'||sending||!activeFailedJob)return;
     autoRetryCount++;
     await runJobInteractive(activeFailedJob);
   },AUTO_RETRY_MS);
@@ -709,13 +726,16 @@ function renderQueuedHtml(){
   const detail=job&&job.lastErrorDetail?job.lastErrorDetail:'Sin detalle técnico adicional';
   const isDemo=D.cfg.url.startsWith('PEGA');
   let autoHint='';
-  if(!isDemo&&autoRetryCount<AUTO_RETRY_MAX&&navigator.onLine){
+  if(!isDemo&&autoRetryCount<AUTO_RETRY_MAX){
     autoHint=`<p class="hint" style="margin:4px 0">El sistema reintentará automáticamente en unos segundos (intento automático ${autoRetryCount+1} de ${AUTO_RETRY_MAX}). No cierre esta ventana.</p>`;
   }else if(!isDemo&&!navigator.onLine){
     autoHint='<p class="hint" style="margin:4px 0">Ahora mismo no hay conexión a internet. Cuando vuelva la señal, toque “Reintentar envío ahora”.</p>';
   }
+  const netTip=(job&&/network|timeout|offline/i.test(job.lastErrorDetail||''))
+    ?'<div class="webview-tip"><b>📶 Consejo si está en Wi-Fi:</b> algunas redes Wi-Fi bloquean el envío a Google. Desactive el Wi-Fi por unos segundos para usar <b>datos móviles</b> y toque “Reintentar envío ahora”. Sus respuestas y fotos siguen guardadas aquí.</div>'
+    :'';
   const storageWarn=!activeFailedSavedLocally?'<div class="err-box crit"><p>⚠️ Atención: este navegador no dejó guardar el registro en el dispositivo (almacenamiento lleno o modo privado).</p><p>NO cierre esta página sin antes reintentar o descargar el respaldo.</p></div>':'';
-  return `<div class="center"><p class="step">${rowOk?'🟠':'📥'}</p><h1 class="big">${esc(title)}</h1>${storageWarn}<div class="err-box"><p>¿Qué pasó?</p><p>${esc(errMsg)}</p></div>${autoHint}<div class="btn-row-stack"><button type="button" class="btn next" data-a="retry_now">🔄 Reintentar envío ahora</button><button type="button" class="btn-sec" data-a="dl_backup">💾 Descargar respaldo (.json)</button><button type="button" class="btn-sec" data-a="copy_backup">📋 Copiar respuestas para WhatsApp</button></div><details style="max-width:620px"><summary>Ver detalle técnico (para soporte)</summary><pre class="tech-pre">${esc(detail)}</pre></details><button type="button" class="btn-link" data-a="reset_confirm">Nuevo registro</button></div>`;
+  return `<div class="center"><p class="step">${rowOk?'🟠':'📥'}</p><h1 class="big">${esc(title)}</h1>${storageWarn}<div class="err-box"><p>¿Qué pasó?</p><p>${esc(errMsg)}</p></div>${netTip}${autoHint}<div class="btn-row-stack"><button type="button" class="btn next" data-a="retry_now">🔄 Reintentar envío ahora</button><button type="button" class="btn-sec" data-a="dl_backup">💾 Descargar respaldo (.json)</button><button type="button" class="btn-sec" data-a="copy_backup">📋 Copiar respuestas para WhatsApp</button></div><details style="max-width:620px"><summary>Ver detalle técnico (para soporte)</summary><pre class="tech-pre">${esc(detail)}</pre></details><button type="button" class="btn-link" data-a="reset_confirm">Nuevo registro</button></div>`;
 }
 
 function renderWelcomePendHtml(){
@@ -733,7 +753,7 @@ function render(){
   const hd=`<header><div class="bar" role="progressbar" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div><button class="pill" data-a="zoom">Letra A+</button></header>`;
   if(cur==='welcome'){
     const wv=isInAppBrowser()?'<div class="webview-tip"><b>💡 Consejo:</b> si abrió este enlace desde WhatsApp, Facebook o Instagram, toque los tres puntos (⋮) y elija <b>“Abrir en Chrome”</b> o Safari para que las fotos y el envío funcionen mejor.</div>':'';
-    m=`<div class="center">${wv}<p class="step">🤝</p><h1 class="big">Registro de cuidadores</h1><p class="hint">Le haremos unas preguntas sencillas y le ayudaremos con sus documentos.<br>No hay afán, tómese su tiempo.</p><button class="btn next" data-a="next" style="margin:20px 0 0">¡Empezar!</button>${hasDraft?'<button class="btn back" data-a="resume" style="margin-top:6px">Continuar donde quedé</button>':''}${renderWelcomePendHtml()}<p class="ver">v2.3</p></div>`;
+    m=`<div class="center">${wv}<p class="step">🤝</p><h1 class="big">Registro de cuidadores</h1><p class="hint">Le haremos unas preguntas sencillas y le ayudaremos con sus documentos.<br>No hay afán, tómese su tiempo.</p><button class="btn next" data-a="next" style="margin:20px 0 0">¡Empezar!</button>${hasDraft?'<button class="btn back" data-a="resume" style="margin-top:6px">Continuar donde quedé</button>':''}${renderWelcomePendHtml()}<p class="ver">v2.4</p></div>`;
   }
   else if(cur==='route'){
     m=`<div><h1 class="q">¿Cómo va a entregar los documentos?</h1><p class="hint">Toque la opción que prefiera. Más adelante puede cambiarla.</p><div class="opts col">${ROUTES.map(r=>`<button type="button" class="route-card${route===r.id?' chosen':''}" data-a="route" data-r="${r.id}"><span class="r-num">${r.n}</span><span class="r-ico">${r.ico}</span><span class="r-txt"><span class="m-t">${r.t}</span><span class="m-s">${r.s}</span></span></button>`).join('')}</div><div style="margin-top:18px"><button class="btn back" data-a="back">← Atrás</button></div></div>`;
@@ -758,7 +778,7 @@ function render(){
     m=renderSendingHtml();
   }
   else if(cur==='done'){
-    m=`<div class="center"><p class="step">✅</p><h1 class="big">¡Gracias! Registro enviado</h1><p class="hint">Sus respuestas y documentos llegaron correctamente.<br>Ya puede entregar la tableta o cerrar esta ventana.</p><button class="btn next" data-a="reset" style="margin:20px 0 0">Nuevo registro</button></div>`;
+    m=`<div class="center"><p class="step">✅</p><h1 class="big">¡Gracias! Registro enviado</h1><p class="hint">Sus respuestas y documentos llegaron correctamente.<br>Ya puede entregar la tableta o cerrar esta ventana.</p>${lastSendMode==='v2_direct'?'<p class="hint" style="font-size:.95rem;opacity:.85">Enviado en modo compatible de red (Wi-Fi con redirección restringida).</p>':''}<button class="btn next" data-a="reset" style="margin:20px 0 0">Nuevo registro</button></div>`;
   }
   else if(cur==='queued'){
     m=renderQueuedHtml();
@@ -954,13 +974,13 @@ document.addEventListener('click',async e=>{
   else if(a==='back')step(-1);
   else if(a==='zoom'){zoom=(zoom+1)%3;document.documentElement.style.fontSize=[100,115,130][zoom]+'%'}
   else if(a==='reset'){
-    route=null;ans={};docFiles={};activeFailedJob=null;activeFailedSavedLocally=true;autoRetryCount=0;testMode=false;
+    route=null;ans={};docFiles={};activeFailedJob=null;activeFailedSavedLocally=true;autoRetryCount=0;testMode=false;lastSendMode='';
     for(const k in dparts)delete dparts[k];
     await clearDraft();sending=false;go('welcome');
   }
   else if(a==='reset_confirm'){
     if(!confirm('Este registro aún tiene datos pendientes por enviar. ¿Seguro que desea empezar uno nuevo? (El registro quedará en la pantalla de inicio si pudo guardarse).'))return;
-    route=null;ans={};docFiles={};activeFailedJob=null;autoRetryCount=0;testMode=false;
+    route=null;ans={};docFiles={};activeFailedJob=null;autoRetryCount=0;testMode=false;lastSendMode='';
     for(const k in dparts)delete dparts[k];
     sending=false;pendList=await loadPend();go('welcome');
   }
@@ -1406,15 +1426,29 @@ function removePend(id){
   });
 }
 
-async function fetchJsonWithTimeout(url,options,timeoutMs=35000){
-  if(typeof navigator!=='undefined'&&navigator.onLine===false){
-    return {ok:false,errorType:'offline',errorMsg:'Sin conexión a internet. Verifique el Wi-Fi o los datos móviles.',httpStatus:0,detail:'navigator.onLine === false'};
+const ABORTED_RES={ok:false,errorType:'aborted',errorMsg:'Cancelado',httpStatus:0,detail:'aborted'};
+function netFailure(err,timedOut,timeoutMs){
+  if(timedOut||(err&&err.name==='AbortError')){
+    return {ok:false,errorType:'timeout',errorMsg:'La conexión tardó demasiado y se canceló. Intente con mejor señal o con datos móviles.',httpStatus:0,detail:`Timeout después de ${Math.round(timeoutMs/1000)}s`};
   }
-  const hasAbort=typeof AbortController!=='undefined';
-  const ac=hasAbort?new AbortController():null;
-  const timer=ac?setTimeout(()=>ac.abort(),timeoutMs):null;
+  const off=typeof navigator!=='undefined'&&navigator.onLine===false;
+  const msg=off
+    ?'Sin conexión a internet. Verifique el Wi-Fi o los datos móviles.'
+    :isLikelyWifi()
+      ?'No hubo comunicación con el servidor. Esta red Wi-Fi puede estar bloqueando el envío: pruebe con datos móviles.'
+      :'No hubo comunicación con el servidor (se cortó el internet o la red bloqueó el envío).';
+  return {ok:false,errorType:off?'offline':'network',errorMsg:msg,httpStatus:0,detail:String(err&&err.message?err.message:err)};
+}
+
+async function fetchJsonWithTimeout(url,options,timeoutMs=35000,externalSignal=null){
+  if(externalSignal&&externalSignal.aborted)return ABORTED_RES;
+  const ac=typeof AbortController!=='undefined'?new AbortController():null;
+  let timedOut=false;
+  const timer=ac?setTimeout(()=>{timedOut=true;ac.abort();},timeoutMs):null;
+  const onExt=()=>{if(ac)ac.abort();};
+  if(externalSignal)externalSignal.addEventListener('abort',onExt);
   try{
-    const opts=Object.assign({redirect:'follow',credentials:'omit'},options||{});
+    const opts=Object.assign({redirect:'follow',credentials:'omit',cache:'no-store'},options||{});
     if(ac)opts.signal=ac.signal;
     const r=await fetch(url,opts);
     const text=await r.text();
@@ -1439,36 +1473,91 @@ async function fetchJsonWithTimeout(url,options,timeoutMs=35000){
     }
     return {ok:true,data,httpStatus:r.status};
   }catch(err){
-    if(err&&err.name==='AbortError'){
-      return {ok:false,errorType:'timeout',errorMsg:'La conexión tardó demasiado y se canceló. Intente con mejor señal o Wi-Fi.',httpStatus:0,detail:`Timeout después de ${Math.round(timeoutMs/1000)}s`};
-    }
-    return {ok:false,errorType:'network',errorMsg:'No hubo comunicación con el servidor (se cortó el internet o la red bloqueó el envío).',httpStatus:0,detail:String(err&&err.message?err.message:err)};
+    if(externalSignal&&externalSignal.aborted)return ABORTED_RES;
+    return netFailure(err,timedOut,timeoutMs);
   }finally{
     if(timer)clearTimeout(timer);
+    if(externalSignal)externalSignal.removeEventListener('abort',onExt);
   }
 }
 
-async function detectProtocol(){
-  if(D.cfg.url.startsWith('PEGA'))return 'demo';
-  if(cachedProtocol==='v2')return 'v2';
+/* Modo compatible: algunas redes Wi-Fi bloquean script.googleusercontent.com (destino de la
+   redirección 302 de Apps Script). Con redirect:'manual' el navegador solo contacta a
+   script.google.com, que ya recibió y procesó la solicitud; no se lee la respuesta. */
+async function fetchDirectRedirectWithTimeout(url,options,timeoutMs=45000,externalSignal=null){
+  if(externalSignal&&externalSignal.aborted)return ABORTED_RES;
+  const ac=typeof AbortController!=='undefined'?new AbortController():null;
+  let timedOut=false;
+  const timer=ac?setTimeout(()=>{timedOut=true;ac.abort();},timeoutMs):null;
+  const onExt=()=>{if(ac)ac.abort();};
+  if(externalSignal)externalSignal.addEventListener('abort',onExt);
+  try{
+    const opts=Object.assign({mode:'cors',redirect:'manual',credentials:'omit',cache:'no-store'},options||{});
+    if(ac)opts.signal=ac.signal;
+    const r=await fetch(url,opts);
+    if(r.type==='opaqueredirect'||(r.status>=300&&r.status<400)){
+      return {ok:true,opaqueRedirect:true,data:{ok:true,opaqueRedirect:true},httpStatus:r.status};
+    }
+    const text=await r.text();
+    if(!r.ok){
+      return {ok:false,errorType:'http',errorMsg:`El servidor respondió con error (${r.status}).`,httpStatus:r.status,detail:text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,220)};
+    }
+    let data;
+    try{data=JSON.parse(text);}catch(_){
+      return {ok:false,errorType:'non_json',errorMsg:'El servidor respondió una página HTML en vez de confirmación.',httpStatus:r.status,detail:text.slice(0,220)};
+    }
+    if(!data||!data.ok){
+      return {ok:false,errorType:'server',errorMsg:(data&&data.error)||'El servidor no confirmó el guardado.',httpStatus:r.status,detail:JSON.stringify(data||{}).slice(0,220)};
+    }
+    return {ok:true,data,httpStatus:r.status};
+  }catch(err){
+    if(externalSignal&&externalSignal.aborted)return ABORTED_RES;
+    return netFailure(err,timedOut,timeoutMs);
+  }finally{
+    if(timer)clearTimeout(timer);
+    if(externalSignal)externalSignal.removeEventListener('abort',onExt);
+  }
+}
+
+function probeDirectGas(externalSignal=null){
   const sep=D.cfg.url.includes('?')?'&':'?';
-  const res=await fetchJsonWithTimeout(D.cfg.url+sep+'action=ping',{method:'GET'},10000);
+  return fetchDirectRedirectWithTimeout(D.cfg.url+sep+'action=ping&_='+Date.now(),{method:'GET'},12000,externalSignal);
+}
+
+async function detectProtocol(externalSignal=null){
+  if(D.cfg.url.startsWith('PEGA'))return {proto:'demo',diag:null};
+  if(cachedProtocol==='v2')return {proto:'v2',diag:null};
+  const sep=D.cfg.url.includes('?')?'&':'?';
+  const res=await fetchJsonWithTimeout(D.cfg.url+sep+'action=ping&_='+Date.now(),{method:'GET'},18000,externalSignal);
+  if(res.errorType==='aborted')return {proto:'aborted',diag:null};
   if(res.ok&&res.data&&res.data.protocol==='v2'){
     cachedProtocol='v2';
-    return 'v2';
+    return {proto:'v2',diag:null};
   }
-  return 'v1';
+  if((res.ok&&(!res.data||res.data.protocol!=='v2'))||(res.errorType==='non_json'&&/doGet|script function not found/i.test(res.detail||''))){
+    return {proto:'v1',diag:{ping:{errorType:res.errorType||'not_v2',detail:res.detail||''}}};
+  }
+  let directProbe=null;
+  if(res.errorType==='network'||res.errorType==='offline'){
+    directProbe=await probeDirectGas(externalSignal);
+    if(directProbe.errorType==='aborted')return {proto:'aborted',diag:null};
+    if(directProbe.ok){
+      return {proto:'v2_direct',diag:{ping:{errorType:res.errorType,detail:res.detail},directProbe:{ok:true,opaqueRedirect:!!directProbe.opaqueRedirect}}};
+    }
+  }
+  return {proto:'v2',diag:{ping:{errorType:res.errorType,httpStatus:res.httpStatus,detail:res.detail},directProbe:directProbe?{ok:false,errorType:directProbe.errorType,detail:directProbe.detail}:null}};
 }
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-async function retryOp(fn,maxAttempts=3,onRetry){
+async function retryOp(fn,maxAttempts=3,onRetry,externalSignal=null){
   const delays=[2000,5000];
   let last=null;
   for(let attempt=1;attempt<=maxAttempts;attempt++){
+    if(externalSignal&&externalSignal.aborted)return ABORTED_RES;
     last=await fn(attempt);
-    if(last.ok)return last;
-    const nonRetryable=last.errorType==='offline'||last.httpStatus===413||last.httpStatus===401||last.httpStatus===403||(typeof navigator!=='undefined'&&navigator.onLine===false);
+    if(last.ok||last.errorType==='aborted')return last;
+    const nonRetryable=last.httpStatus===413||last.httpStatus===401||last.httpStatus===403||(last.errorType==='offline'&&attempt>=2);
     if(nonRetryable||attempt>=maxAttempts)return last;
     const wait=delays[Math.min(attempt-1,delays.length-1)];
     if(onRetry)onRetry(attempt,maxAttempts,wait,last);
@@ -1477,11 +1566,12 @@ async function retryOp(fn,maxAttempts=3,onRetry){
   return last;
 }
 
-async function sendJob(job,onProgress){
+async function sendJob(job,onProgress,externalSignal=null){
   const report=patch=>{
     sendState=Object.assign({},sendState,patch);
     if(onProgress)onProgress(sendState);
   };
+  const abortedRes=()=>({ok:false,aborted:true,job,savedLocally:true});
   let wakeLock=null;
   try{
     if(typeof navigator!=='undefined'&&navigator.wakeLock&&typeof navigator.wakeLock.request==='function'){
@@ -1495,13 +1585,29 @@ async function sendJob(job,onProgress){
     }
 
     report({pct:5,label:'Conectando con el servidor…',sublabel:'Verificando señal y versión del sistema',retryText:''});
-    const proto=await detectProtocol();
+    const det=await detectProtocol(externalSignal);
+    const proto=det.proto, pingDiag=det.diag;
+    if(proto==='aborted')return abortedRes();
     job.protocol=proto;
 
     const totalDocs=job.docs.length;
-    const totalSteps=proto==='v2'?1+totalDocs:1;
+    const totalSteps=(proto==='v2'||proto==='v2_direct')?1+totalDocs:1;
 
-    if(proto==='v2'){
+    if(proto==='v2'||proto==='v2_direct'){
+      let useDirect=(proto==='v2_direct');
+      const postV2=(bodyObj,timeoutMs,direct)=>{
+        const opts={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(bodyObj)};
+        return direct?fetchDirectRedirectWithTimeout(D.cfg.url,opts,timeoutMs,externalSignal):fetchJsonWithTimeout(D.cfg.url,opts,timeoutMs,externalSignal);
+      };
+      const switchToDirect=async()=>{
+        const dp=await probeDirectGas(externalSignal);
+        if(dp.ok){
+          useDirect=true;job.protocol='v2_direct';
+          report({retryText:'Red Wi-Fi con redirección bloqueada. Usando modo compatible…'});
+          return true;
+        }
+        return false;
+      };
       const steps=[{label:'Guardar respuestas del formulario',status:job.rowSaved?'ok':'run'}];
       job.docs.forEach((d,idx)=>{
         steps.push({label:`Documento ${idx+1} de ${totalDocs}: ${d.nombreArchivo}`,status:d.uploaded?'ok':'wait'});
@@ -1509,35 +1615,31 @@ async function sendJob(job,onProgress){
       report({pct:job.rowSaved?Math.round(1/totalSteps*100):10,label:job.rowSaved?'Retomando documentos pendientes…':'Guardando sus respuestas…',sublabel:`Registro ${job.id}`,retryText:'',steps});
 
       if(!job.rowSaved){
-        const initRes=await retryOp(()=>fetchJsonWithTimeout(D.cfg.url,{
-          method:'POST',
-          headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({
-            action:'init',
-            id:job.id,
-            hoja:job.hoja,
-            fila:job.fila,
-            ruta:job.ruta,
-            totalDocs
-          })
-        },35000),3,(att,max)=>{
+        const initBody={action:'init',id:job.id,hoja:job.hoja,fila:job.fila,ruta:job.ruta,totalDocs};
+        const doInit=()=>retryOp(()=>postV2(initBody,useDirect?45000:35000,useDirect),3,(att,max)=>{
           report({retryText:`La conexión falló. Reintentando respuestas (${att+1} de ${max})…`});
-        });
-
+        },externalSignal);
+        let initRes=await doInit();
+        if(!initRes.ok&&initRes.errorType!=='aborted'&&!useDirect&&(initRes.errorType==='network'||initRes.errorType==='offline')){
+          if(await switchToDirect())initRes=await doInit();
+        }
+        if(initRes.errorType==='aborted')return abortedRes();
         if(!initRes.ok){
           steps[0].status='err';
           job.lastError=initRes.errorMsg;
-          job.lastErrorDetail=JSON.stringify({id:job.id,step:'init',protocol:proto,errorType:initRes.errorType,httpStatus:initRes.httpStatus,detail:initRes.detail,payloadKB:job.payloadKB,at:new Date().toISOString()},null,2);
+          job.lastErrorDetail=JSON.stringify({id:job.id,step:'init',protocol:job.protocol,errorType:initRes.errorType,httpStatus:initRes.httpStatus,detail:initRes.detail,payloadKB:job.payloadKB,pingDiag,net:getNetDiag(),at:new Date().toISOString()},null,2);
           report({steps,retryText:''});
           const savedLocally=await upsertPend(job);
           return {ok:false,job,savedLocally};
         }
         job.rowSaved=true;
+        if(!useDirect)cachedProtocol='v2';
         job.folderId=(initRes.data&&initRes.data.folderId)||job.folderId||'';
         job.folderUrl=(initRes.data&&initRes.data.folderUrl)||job.folderUrl||'';
         steps[0].status='ok';
         await upsertPend(job);
         report({pct:Math.round(1/totalSteps*100),retryText:'',steps});
+        if(useDirect&&job.docs.some(d=>!d.uploaded))await sleep(600);
       }
 
       for(let i=0;i<job.docs.length;i++){
@@ -1548,29 +1650,19 @@ async function sendJob(job,onProgress){
         const pctStart=Math.round((1+i)/totalSteps*100);
         report({pct:pctStart,label:`Subiendo documento ${i+1} de ${totalDocs}…`,sublabel:`${doc.nombreArchivo} (${formatMB(Math.round((doc.base64||'').length*0.75))})`,retryText:'',steps});
 
-        const upRes=await retryOp(()=>fetchJsonWithTimeout(D.cfg.url,{
-          method:'POST',
-          headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({
-            action:'upload_doc',
-            id:job.id,
-            hoja:job.hoja,
-            folderId:job.folderId,
-            col:doc.col,
-            nombreArchivo:doc.nombreArchivo,
-            mimeType:doc.mimeType,
-            base64:doc.base64,
-            docIndex:i+1,
-            totalDocs
-          })
-        },docTimeout),3,(att,max)=>{
+        const upBody={action:'upload_doc',id:job.id,hoja:job.hoja,folderId:job.folderId,col:doc.col,nombreArchivo:doc.nombreArchivo,mimeType:doc.mimeType,base64:doc.base64,docIndex:i+1,totalDocs};
+        const doUp=()=>retryOp(()=>postV2(upBody,useDirect?Math.max(docTimeout,45000):docTimeout,useDirect),3,(att,max)=>{
           report({retryText:`Subida lenta. Reintentando documento ${i+1} (${att+1} de ${max})…`});
-        });
-
+        },externalSignal);
+        let upRes=await doUp();
+        if(!upRes.ok&&upRes.errorType!=='aborted'&&!useDirect&&(upRes.errorType==='network'||upRes.errorType==='offline')){
+          if(await switchToDirect())upRes=await doUp();
+        }
+        if(upRes.errorType==='aborted')return abortedRes();
         if(!upRes.ok){
           steps[i+1].status='err';
           job.lastError=`Se guardaron sus respuestas, pero falló el documento ${i+1} (${doc.nombreArchivo}): ${upRes.errorMsg}`;
-          job.lastErrorDetail=JSON.stringify({id:job.id,step:`upload_doc:${i+1}`,archivo:doc.nombreArchivo,protocol:proto,errorType:upRes.errorType,httpStatus:upRes.httpStatus,detail:upRes.detail,payloadKB:estimatePayloadKB({fila:{},docs:[doc]}),at:new Date().toISOString()},null,2);
+          job.lastErrorDetail=JSON.stringify({id:job.id,step:`upload_doc:${i+1}`,archivo:doc.nombreArchivo,protocol:job.protocol,errorType:upRes.errorType,httpStatus:upRes.httpStatus,detail:upRes.detail,payloadKB:estimatePayloadKB({fila:{},docs:[doc]}),pingDiag,net:getNetDiag(),at:new Date().toISOString()},null,2);
           report({steps,retryText:''});
           const savedLocally=await upsertPend(job);
           return {ok:false,job,savedLocally};
@@ -1583,9 +1675,11 @@ async function sendJob(job,onProgress){
         job.payloadKB=estimatePayloadKB(job);
         await upsertPend(job);
         report({pct:Math.round((2+i)/totalSteps*100),retryText:'',steps});
+        if(useDirect&&i<job.docs.length-1)await sleep(400);
       }
 
       await removePend(job.id);
+      lastSendMode=useDirect?'v2_direct':'v2';
       report({pct:100,label:'¡Envío completo!',sublabel:'Todo llegó correctamente.',retryText:''});
       return {ok:true,job};
     }
@@ -1610,14 +1704,15 @@ async function sendJob(job,onProgress){
         fila:job.fila,
         docs:remainingDocs
       })
-    },120000),3,(att,max)=>{
+    },120000,externalSignal),3,(att,max)=>{
       report({retryText:`Conexión inestable. Reintentando envío (${att+1} de ${max})…`});
-    });
+    },externalSignal);
 
+    if(v1Res.errorType==='aborted')return abortedRes();
     if(!v1Res.ok){
       v1Steps[0].status='err';
       job.lastError=v1Res.errorMsg;
-      job.lastErrorDetail=JSON.stringify({id:job.id,step:'legacy_v1',protocol:proto,errorType:v1Res.errorType,httpStatus:v1Res.httpStatus,detail:v1Res.detail,payloadKB:job.payloadKB,at:new Date().toISOString()},null,2);
+      job.lastErrorDetail=JSON.stringify({id:job.id,step:'legacy_v1',protocol:proto,errorType:v1Res.errorType,httpStatus:v1Res.httpStatus,detail:v1Res.detail,payloadKB:job.payloadKB,pingDiag,net:getNetDiag(),at:new Date().toISOString()},null,2);
       report({steps:v1Steps,retryText:''});
       const savedLocally=await upsertPend(job);
       return {ok:false,job,savedLocally};
@@ -1626,6 +1721,7 @@ async function sendJob(job,onProgress){
     job.rowSaved=true;
     job.docs.forEach(d=>{d.uploaded=true;d.base64='';});
     await removePend(job.id);
+    lastSendMode='v1';
     v1Steps[0].status='ok';
     report({pct:100,label:'¡Envío completo!',sublabel:'Todo llegó correctamente.',retryText:'',steps:v1Steps});
     return {ok:true,job};
@@ -1636,13 +1732,23 @@ async function sendJob(job,onProgress){
   }
 }
 
+function cancelBgFlush(){
+  if(bgFlushAbort){try{bgFlushAbort.abort();}catch(_){}}
+}
+async function waitBgFlush(){
+  cancelBgFlush();
+  if(bgFlushPromise){try{await bgFlushPromise;}catch(_){}}
+}
+
 async function runJobInteractive(job,clearDraftIfSafe=false){
   if(sending)return;
   stopAutoRetry();
   sending=true;
+  lastSendMode='';
   sendState={pct:5,label:'Preparando envío…',sublabel:'',retryText:'',steps:[]};
   cur='sending';
   render();
+  await waitBgFlush();
   const res=await sendJob(job,()=>updateProgressUI());
   sending=false;
   if(res.ok){
@@ -1663,35 +1769,46 @@ async function runJobInteractive(job,clearDraftIfSafe=false){
 
 async function flush(){
   if(flushing||sending)return;
-  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
   if(D.cfg.url.startsWith('PEGA'))return;
   flushing=true;
-  try{
-    const list=await loadPend();
-    pendList=list;
-    if(!list.length)return;
-    for(const job of list){
-      if(sending)break;
-      const res=await sendJob(job);
-      if(!res.ok)break;
+  bgFlushAbort=typeof AbortController!=='undefined'?new AbortController():null;
+  const sig=bgFlushAbort?bgFlushAbort.signal:null;
+  bgFlushPromise=(async()=>{
+    try{
+      const list=await loadPend();
+      pendList=list;
+      if(!list.length)return;
+      for(const job of list){
+        if(sending||(sig&&sig.aborted))break;
+        const res=await sendJob(job,null,sig);
+        if(!res.ok)break;
+      }
+      if(!(sig&&sig.aborted)){
+        pendList=await loadPend();
+        if(cur==='welcome')render();
+      }
+    }finally{
+      flushing=false;
+      bgFlushAbort=null;
     }
-    pendList=await loadPend();
-    if(cur==='welcome')render();
-  }finally{
-    flushing=false;
-  }
+  })();
+  try{await bgFlushPromise;}finally{bgFlushPromise=null;}
 }
 
 async function flushInteractive(){
-  if(flushing||sending)return;
+  if(sending)return;
+  sending=true;
+  lastSendMode='';
+  cur='sending';
+  sendState={pct:5,label:'Preparando envío…',sublabel:'',retryText:'',steps:[]};
+  render();
+  await waitBgFlush();
   const list=await loadPend();
   pendList=list;
-  if(!list.length){render();return;}
+  if(!list.length){sending=false;go('welcome');return;}
   flushing=true;
-  sending=true;
-  cur='sending';
-  sendState={pct:5,label:`Enviando ${list.length} registro(s) pendiente(s)…`,sublabel:'',retryText:'',steps:[]};
-  render();
+  sendState=Object.assign({},sendState,{label:`Enviando ${list.length} registro(s) pendiente(s)…`});
+  updateProgressUI();
   let failed=null, savedLocally=true;
   try{
     for(let i=0;i<list.length;i++){
@@ -1767,16 +1884,29 @@ window.addEventListener('beforeunload',e=>{
   }
 });
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&!sending&&cur==='welcome')flush();
+  if(document.visibilityState!=='visible'||sending)return;
+  if(cur==='welcome')flush();
+  else if(cur==='queued'&&activeFailedJob)scheduleAutoRetry();
 });
-addEventListener('online',()=>{
-  if(cur==='queued'&&activeFailedJob&&!sending){
-    autoRetryCount=0;
-    runJobInteractive(activeFailedJob);
-  }else if(cur==='welcome'){
-    flush();
-  }
-});
+let netChangeTimer=null;
+function onNetworkChanged(){
+  if(netChangeTimer)clearTimeout(netChangeTimer);
+  netChangeTimer=setTimeout(()=>{
+    netChangeTimer=null;
+    cachedProtocol=null;
+    if(cur==='queued'&&activeFailedJob&&!sending){
+      autoRetryCount=0;
+      runJobInteractive(activeFailedJob);
+    }else if(cur==='welcome'){
+      flush();
+    }
+  },1200);
+}
+addEventListener('online',onNetworkChanged);
+(function(){
+  const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(c&&c.addEventListener)c.addEventListener('change',onNetworkChanged);
+})();
 
 (async()=>{
   const meta=await dbGet('draft_meta');
